@@ -1,0 +1,11 @@
+name = "klm72"
+version = "0.1.0"
+defaultTargets = ["KLM72"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "9d581dfff2e41de989072ea63abf3daf69311520"
+
+[[lean_lib]]
+name = "KLM72"
