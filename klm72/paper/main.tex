@@ -1,0 +1,1095 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[textwidth=6.2in,textheight=8.7in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\emergencystretch=3em
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\ft}[1]{\widehat{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\zs}{\mathcal{Z}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\half}{\tfrac12}
+\DeclareMathOperator{\lin}{lin}
+\DeclareMathOperator{\aff}{aff}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Vor}{Vor}
+\DeclareMathOperator{\sinc}{sinc}
+\DeclareMathOperator{\covol}{covol}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\Oct}{Oct}
+
+\begin{document}
+
+\title[Spectral products with a convex factor]{Spectrality of product domains with a convex factor:\\ zonotopes and dimension four}
+\author{shakayami}
+\address{GitHub: \texttt{shakayami}}
+\date{December 1, 2026}
+\subjclass[2020]{Primary 42B10; Secondary 52C22, 52B12, 52B20}
+\keywords{Spectral set, Fuglede's conjecture, product domain, zonotope, parallelohedron, 24-cell, Voronoi cell, computer-assisted proof}
+
+\begin{abstract}
+Kolountzakis, Lev and Matolcsi asked (Section~7.2 of ``Spectral sets and weak tiling'') whether, for a convex body $A\subset\R^n$ and a bounded measurable set $B\subset\R^m$, spectrality of the product $A\times B$ forces $B$ to be spectral. The answer was known to be positive for $n=1,2$ (Greenfeld--Lev) and $n=3$ (Kitamura, formalised in Lean). We prove two results. First, the answer is positive in every dimension whenever $A$ is a zonotope; the proof is uniform and shows that the open Voronoi cell of the dual lattice plays the role of a \emph{window} of Greenfeld and Lev, with respect to a refined set of admissible differences. Second, the answer is positive for $n=4$. For the $35$ types of non-zonotopal four-dimensional parallelohedra (the $24$-cell and its Minkowski sums with zonotopes) we again use a Voronoi-type window; $19$ types are settled by hand, by means of a positivity lemma for the Fourier transform of the regular octahedron and of a new family of necessary conditions obtained from chains of faces through non-centrally-symmetric $2$-faces, and the remaining $16$ types by an exhaustive case analysis in which every case is closed by an exact rational certificate verified by an independent checker.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The problem}
+A bounded measurable set $\Omega\subset\R^d$ of positive measure is called \emph{spectral} if there is a countable set $\Lambda\subset\R^d$ such that the exponentials $e_\lambda(x)=e^{2\pi i\ip{\lambda}{x}}$, $\lambda\in\Lambda$, form an orthogonal basis of $L^2(\Omega)$; such a $\Lambda$ is called a \emph{spectrum} of $\Omega$. Fuglede \cite{Fug74} conjectured that $\Omega$ is spectral if and only if it tiles $\R^d$ by translations. The conjecture is false in general in dimensions $d\ge 3$, but Lev and Matolcsi \cite[Theorems~1.1 and~1.2]{LM22} proved that it holds for convex bodies in every dimension: a convex body is spectral if and only if it is a convex polytope which tiles the space by translations.
+
+In many respects spectral sets behave like translational tiles, and this suggests that a product $\Omega=A\times B$ should be spectral if and only if both factors are (see \cite{GL16,GL20,KLM23}). The ``if'' part is elementary; the converse is open. Kolountzakis, Lev and Matolcsi proved \cite[Theorem~1.6]{KLM23} that if $A$ is a convex body in $\R^n$, $B$ is a bounded measurable set in $\R^m$ and $A\times B$ is spectral, then $A$ is spectral, and they asked the following question \cite[Section~7.2]{KLM23}. It is not stated there as a numbered problem; for brevity we refer to it as Problem~7.2.
+
+\begin{problem}[{\cite[Section~7.2]{KLM23}}]\label{prob:klm}
+Let $\Omega=A\times B$ where $A$ is a convex body in $\R^n$ and $B$ is a bounded measurable set in $\R^m$. If $\Omega$ is a spectral set, is it true that $B$ must also be spectral?
+\end{problem}
+
+Throughout the paper a \emph{convex body} is a compact convex set with non-empty interior, and all bounded measurable sets under consideration are tacitly assumed to have positive measure.
+
+\subsection{Earlier work}
+For $n=1$ ($A$ an interval) a positive answer was given by Greenfeld and Lev \cite{GL16}. For $n=2$ it follows from their work \cite{GL20}, where the case of a convex polygon $A$ is settled; the main tool there is the notion of a \emph{window} \cite[Section~7]{GL20}: a bounded set $W\subset\R^n$ whose set of differences $\Delta(W)$ avoids an explicit set $H(A)$ of ``admissible differences'' obtained from the facet structure of $A$; if $|W|\ge|A|^{-1}$, the window theorem \cite[Theorem~4.2]{GL20} applies (see Section~\ref{sec:prelim}). In \cite[Section~8]{GL20} the set $H(A)$ is defined for three-dimensional polytopes and the existence of a window is left as a conjecture. Recently Kitamura \cite{Kit26} gave a proof for $n=3$, formalised in the Lean proof assistant: he treats the five combinatorial types of three-dimensional parallelohedra one by one and exhibits a window for each; for three of the types the window is the Voronoi cell of a dual lattice. The present paper grew out of the observation that this dual Voronoi construction works in general for zonotopes.
+
+We also mention that an unrefereed note on the \emph{Left to Solve} platform (\texttt{lefttosolve.com}, problem \texttt{SpectralSetProduct.isSpectral\_right\_of\_product\_of\_convexBody}) outlines a different approach for $A=\Vor(D_n)$. Our treatment of $\Vor(D_4)$ (Theorem~\ref{thm:24cell}) is independent of it.
+
+\subsection{Results}
+Recall that a \emph{zonotope} is a Minkowski sum of finitely many line segments.
+
+\begin{theoremA}
+Let $A\subset\R^n$ be a convex body which is a zonotope, and let $B\subset\R^m$ be a bounded measurable set. If $A\times B$ is spectral, then $B$ is spectral.
+\end{theoremA}
+
+All parallelohedra of dimension at most three are zonotopes, so Theorem~A reproves, by a single argument without case distinctions, the cases $n=1,2,3$ of Problem~\ref{prob:klm} treated in \cite{GL16,GL20,Kit26}. Moreover, if $A=A_1\times A_2$ with $A_1$ a zonotope, Theorem~A applied to $A_1\times(A_2\times B)$ reduces Problem~\ref{prob:klm} for $A$ to the same problem for $A_2$.
+
+\begin{theoremB}
+Problem~\ref{prob:klm} has a positive answer for $n=4$: if $A\subset\R^4$ is a convex body, $B\subset\R^m$ is a bounded measurable set and $A\times B$ is spectral, then $B$ is spectral.
+\end{theoremB}
+
+The proof of Theorem~B is computer-assisted. It relies on the classification of four-dimensional parallelohedra (Delone \cite{Del29}, Shtogrin \cite{Sht73}, Grishukhin \cite{Gr04}, Deza--Grishukhin \cite{DG08}): there are $52$ types, $17$ of which are zonotopes, while the other $35$ are affine images of Minkowski sums $P+Z(U)$ of the regular $24$-cell $P=\Vor(D_4)$ with a zonotope $Z(U)$ generated by segments parallel to minimal vectors of $D_4^*$. The zonotopal types are covered by Theorem~A. Of the remaining $35$ types, the $24$-cell itself, the type with one segment, and the $17$ types in which three of the segments are mutually orthogonal are settled by hand (Theorems~\ref{thm:24cell}, \ref{thm:segment} and \ref{thm:triple}); so are the two types with two segments (Theorems~\ref{thm:two-orth} and \ref{thm:two-nonorth}), which belong to the $16$ types that are (also) treated by the certified computation of Section~\ref{sec:computer}.
+
+\subsection{Method}
+The general scheme is that of Greenfeld and Lev. Starting from an arbitrary spectrum of $A\times B$ one passes to weak limits of translates and obtains a spectrum $\Lambda$ all of whose differences $(t,u)\in(\Lambda-\Lambda)\setminus\{0\}$ satisfy $\ft{\ind}_B(u)=0$ or $t\in H(A)$, where $H(A)$ is a closed set of arithmetic nature; if a bounded open set $W$ with $(W-W)\cap H(A)=\emptyset$ and $|W|\ge|A|^{-1}$ exists, the window theorem \cite[Theorem~4.2]{GL20} yields that $B$ is spectral. Our contributions are the following.
+\begin{itemize}
+\item[(i)] We define $H(A)$ for an arbitrary convex polytope by means of \emph{chains} of faces $A=F_0\supset F_1\supset\dots\supset F_k$ of decreasing dimension in which each face has a parallel translate in the previous one, and prove the corresponding structure lemma (Lemma~\ref{lem:H}), which generalises \cite[Lemmas~6.4 and~8.3]{GL20}.
+\item[(ii)] For a space-tiling zonotope in the unimodular normal form of Shephard, McMullen and Erdahl we prove that the open Voronoi cell $W$ of the associated lattice with respect to the dual metric satisfies $|W|=|A|^{-1}$ and $2W\cap H(A)=\emptyset$ (Theorem~\ref{thm:W}). Our set $H(A)$ is in general smaller than the one considered in \cite[Section~8]{GL20}, so for $n\ge3$ this statement is weaker than the existence of a window in the sense of \cite{GL20}; it suffices for our purpose because of (i). The proof is an induction over flats and uses only linear algebra (Cauchy--Binet, pseudo-inverses, a Rayleigh-type monotonicity).
+\item[(iii)] For non-zonotopal parallelohedra some faces of codimension two are not centrally symmetric (e.g.\ the triangular $2$-faces of the $24$-cell), and chains in the above sense cannot pass through them. We show that a further limiting argument through such a face and one of its edges still produces a usable arithmetic condition (Lemma~\ref{lem:Hstar}).
+\item[(iv)] We prove that the Fourier transform of the regular octahedron $\{|x|+|y|+|z|\le1\}$ is strictly positive in an explicit region (Lemma~\ref{lem:oct}); this handles the octahedral facets of the $24$-cell.
+\item[(v)] With these tools, for $A=P+Z(U)$ and all lengths of the segments simultaneously, the emptiness of $2W\cap H^*(A)$ reduces to the infeasibility of finitely many systems of linear (and a few quadratic) constraints with rational coefficients; these are certified exactly.
+\end{itemize}
+
+\subsection{Organisation}
+Section~\ref{sec:prelim} collects the preliminaries. Section~\ref{sec:chains} introduces chains and proves Lemmas~\ref{lem:H} and~\ref{lem:Hstar}. Section~\ref{sec:zono} treats zonotopes and proves Theorem~A. Section~\ref{sec:four} treats the $24$-cell and its Minkowski sums with zonotopes, and contains the parts of Theorem~B that are proved by hand. Section~\ref{sec:computer} describes the computer-assisted part and completes the proof of Theorem~B. Section~\ref{sec:final} contains concluding remarks and open questions, followed by a statement on the use of AI tools.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Notation}
+We write $\ip{\cdot}{\cdot}$ and $|\cdot|$ for the Euclidean inner product and norm, and $|E|$ for the Lebesgue measure of a set $E$ (of the appropriate dimension). The Fourier transform of a finite measure $\mu$ on $\R^d$ is $\ft\mu(\xi)=\int e^{-2\pi i\ip{\xi}{x}}\,d\mu(x)$, and $\ft f$ is the Fourier transform of the measure $f(x)\,dx$. For a continuous function $f$ we write $\zs(f)=\{\xi: f(\xi)=0\}$. We put $\sinc(x)=\sin(\pi x)/(\pi x)$, $\sinc(0)=1$, so that $\zs(\sinc)=\Z\setminus\{0\}$.
+
+If $K$ is a convex polytope, $\aff(K)$ denotes its affine hull and $\lin(K)$ the linear subspace parallel to $\aff(K)$; $\sigma_K$ denotes the $(\dim K)$-dimensional Lebesgue measure on $\aff(K)$ restricted to $K$ (a unit point mass if $K$ is a point). A \emph{facet} of $K$ is a face of dimension $\dim K-1$. For a non-zero vector $m$, the \emph{face of $K$ in direction $m$} is the set of maximisers of $\ip{m}{\cdot}$ on $K$. If $\mathsf{p}_L$ denotes the orthogonal projection onto $L=\lin(K)$ and $p\in\aff(K)$, then
+\begin{equation}\label{eq:restrict}
+\ft\sigma_K(\xi)=e^{-2\pi i\ip{\xi}{p}}\,\ft{\ind}_{K-p}(\mathsf{p}_L\xi),\qquad \xi\in\R^d,
+\end{equation}
+where on the right $K-p$ is regarded as a full-dimensional polytope in $L$. In particular, if $\xi\perp\lin(K)$ then $|\ft\sigma_K(\xi)|=|K|\neq0$. For a segment $e=[p-\half\varepsilon,p+\half\varepsilon]$ and a parallelogram $G=p+[-\half\varepsilon_1,\half\varepsilon_1]+[-\half\varepsilon_2,\half\varepsilon_2]$ we have
+\begin{equation}\label{eq:sinc}
+\ft\sigma_e(\xi)=|\varepsilon|\,e^{-2\pi i\ip{\xi}{p}}\sinc\ip{\xi}{\varepsilon},\qquad
+\ft\sigma_G(\xi)=|G|\,e^{-2\pi i\ip{\xi}{p}}\sinc\ip{\xi}{\varepsilon_1}\sinc\ip{\xi}{\varepsilon_2}.
+\end{equation}
+
+\subsection{Spectra}
+Let $\Omega\subset\R^d$ be bounded and measurable. A set $\Lambda\subset\R^d$ gives an orthogonal system of exponentials in $L^2(\Omega)$ if and only if $(\Lambda-\Lambda)\setminus\{0\}\subset\zs(\ft{\ind}_\Omega)$. For a product $\Omega=A\times B\subset\R^n\times\R^m$ we have $\ft{\ind}_\Omega(s,u)=\ft{\ind}_A(s)\ft{\ind}_B(u)$, hence every spectrum $\Lambda$ of $A\times B$ satisfies
+\begin{equation}\label{eq:orth}
+(\Lambda-\Lambda)\setminus\{0\}\subset\bigl(\zs(\ft{\ind}_A)\times\R^m\bigr)\cup\bigl(\R^n\times\zs(\ft{\ind}_B)\bigr).
+\end{equation}
+A spectrum is uniformly discrete (with a separation constant depending only on $\Omega$), and every translate of a spectrum is a spectrum.
+
+A sequence $\Lambda_k$ of uniformly discrete sets is said to \emph{converge weakly} to $\Lambda$ if for every $\varepsilon>0$ and every $R$ there is $N$ such that $\Lambda_k\cap B_R\subset\Lambda+B_\varepsilon$ and $\Lambda\cap B_R\subset\Lambda_k+B_\varepsilon$ for all $k\ge N$, where $B_r$ is the ball of radius $r$ centred at the origin. We shall use the following facts \cite[Section~3]{GL16}, \cite[Section~2.3]{GL17}, \cite[Section~3.3]{GL20}: if all $\Lambda_k$ are spectra of $\Omega$ and $\Lambda_k\to\Lambda$ weakly, then $\Lambda$ is a spectrum of $\Omega$; and every sequence of spectra of $\Omega$ has a weakly convergent subsequence.
+
+Spectrality is invariant under invertible affine maps: if $\Lambda$ is a spectrum of $\Omega$ and $\Phi(x)=Lx+a$ with $L$ invertible, then $(L^{-1})^{\T}\Lambda$ is a spectrum of $\Phi(\Omega)$. Applying this to $\Phi=(M\,\cdot+a)\times\mathrm{id}$ we obtain:
+
+\begin{lemma}\label{lem:affine}
+Let $A\subset\R^n$, $B\subset\R^m$ be bounded measurable sets, $M\in GL_n(\R)$ and $a\in\R^n$. Then $A\times B$ is spectral if and only if $(MA+a)\times B$ is spectral.
+\end{lemma}
+
+Consequently, in Problem~\ref{prob:klm} the body $A$ may be replaced by any affine image.
+
+\subsection{Convex spectral bodies and parallelohedra}
+A convex polytope which tiles $\R^n$ by translations is called a \emph{parallelohedron}.
+
+\begin{theorem}[{\cite[Theorem~1.6]{KLM23}, \cite[Theorems~1.1 and~1.2]{LM22}}]\label{thm:KLM}
+Let $A\subset\R^n$ be a convex body and $B\subset\R^m$ a bounded measurable set. If $A\times B$ is spectral, then $A$ is spectral; equivalently, $A$ is a convex polytope which tiles $\R^n$ by translations.
+\end{theorem}
+
+The proof in \cite{KLM23} is based on the notion of weak tiling and on \cite[Theorem~1.5]{LM22}. We shall use the following classical facts due to Venkov \cite{Ven54} and McMullen \cite{McM80}. Let $A$ be a parallelohedron. Then $A$ is centrally symmetric and all its facets are centrally symmetric; hence for every facet $F$ the set $F-\tau_F$ is again a facet of $A$, where $\tau_F$ is twice the vector from the centre of $A$ to the centre of $F$. We call $\tau_F$ the \emph{facet vector} of $F$. Moreover $A$ admits a face-to-face tiling $A+L$ by a lattice $L$ \cite{Ven54,McM80}, and $|A|=\covol(L)$. In this tiling the tiles sharing a facet with $A$ are the $A+\tau_F$: if $A+\ell$ shares the facet $F$ with $A$, then $F$ is the facet of $A+\ell$ whose outward normal is opposite to that of $F$ in $A$, that is, $F=(F-\tau_F)+\ell$, so $\ell=\tau_F$. Since any two tiles can be joined by a sequence of tiles in which consecutive ones share a facet, $L$ is generated by the facet vectors.
+
+\subsection{The window theorem}
+Following \cite{GL20}, for a bounded measurable set $W\subset\R^n$ we write
+\[
+\Delta(W)=\{x\in\R^n:\ |W\cap(W+x)|>0\}.
+\]
+We always have $\Delta(W)\subset W-W$, with equality if $W$ is open.
+
+\begin{definition}[{\cite[Definition~4.1]{GL20}}]
+Let $\Lambda\subset\R^n\times\R^m$ be a spectrum of $\Omega=A\times B$ and let $W\subset\R^n$ be bounded and measurable. $\Lambda$ is said to be \emph{$W$-compatible} if
+\[
+(\Lambda-\Lambda)\setminus\{0\}\subset\bigl(\Delta(W)^{\complement}\times\R^m\bigr)\cup\bigl(\R^n\times\zs(\ft{\ind}_B)\bigr).
+\]
+\end{definition}
+
+\begin{theorem}[{\cite[Theorem~4.2]{GL20}}]\label{thm:window}
+Let $A\subset\R^n$ and $B\subset\R^m$ be bounded measurable sets such that $\Omega=A\times B$ is spectral, and let $\Lambda$ be a spectrum of $\Omega$. Suppose that there is a bounded measurable set $W\subset\R^n$ with $|W|\ge|A|^{-1}$ such that $\Lambda$ is $W$-compatible. Then $|W|=|A|^{-1}$ and $B$ is a spectral set.
+\end{theorem}
+
+It is convenient to use the following terminology.
+
+\begin{definition}\label{def:obey}
+Let $X\subset\R^n$ be a closed set. A spectrum $\Lambda$ of $A\times B$ \emph{obeys} $X$ if
+\[
+(\Lambda-\Lambda)\setminus\{0\}\subset\bigl(X\times\R^m\bigr)\cup\bigl(\R^n\times\zs(\ft{\ind}_B)\bigr).
+\]
+\end{definition}
+
+By \eqref{eq:orth} every spectrum obeys $\zs(\ft{\ind}_A)$, and a spectrum which obeys $X_1$ and $X_2$ obeys $X_1\cap X_2$. If $W$ is open, convex and symmetric about the origin, then $\Delta(W)=W-W=2W$. Hence Theorem~\ref{thm:window} gives:
+
+\begin{corollary}\label{cor:window}
+Let $A\times B$ be spectral. Suppose that $W\subset\R^n$ is a bounded, open, convex, origin-symmetric set with $|W|\ge|A|^{-1}$, and that some spectrum of $A\times B$ obeys a closed set $X$ with $X\cap 2W=\emptyset$. Then $B$ is spectral.
+\end{corollary}
+
+\subsection{Fourier transform of a polytope near a facet direction}
+The following is \cite[Lemma~2.7]{GL17} in a form convenient for us (there it is stated in a cone around the normal direction and for a pair of parallel facets; we also allow one of the two facets to be absent).
+
+\begin{lemma}\label{lem:facet}
+Let $K\subset\R^d$, $d\ge1$, be a convex polytope with non-empty interior and let $\nu$ be a unit vector. Let $\sigma_+$ be the surface measure of the facet of $K$ with outward normal $\nu$ if there is such a facet, and $\sigma_+=0$ otherwise; define $\sigma_-$ similarly with $-\nu$. Then for every $C>0$,
+\[
+-2\pi i\,\ip{\eta}{\nu}\,\ft{\ind}_K(\eta)=\ft\sigma_+(\eta)-\ft\sigma_-(\eta)+O\bigl(|\ip{\eta}{\nu}|^{-1}\bigr)
+\]
+as $|\ip{\eta}{\nu}|\to\infty$, uniformly in the region $\{\eta:\ |\eta-\ip{\eta}{\nu}\nu|\le C\}$.
+\end{lemma}
+
+\begin{proof}
+By the divergence theorem \cite[Lemma~2.4]{GL17}, $-2\pi i\,\eta\,\ft{\ind}_K(\eta)=\sum_F n_F\,\ft\sigma_F(\eta)$, the sum being over the facets $F$ of $K$ with outward unit normals $n_F$. Taking the inner product with $\nu$ gives $-2\pi i\ip{\eta}{\nu}\ft{\ind}_K(\eta)=\sum_F\ip{n_F}{\nu}\ft\sigma_F(\eta)$. If $d=1$ this is already the claim (with no error term). Let $d\ge2$. The facets with $n_F=\pm\nu$ contribute $\ft\sigma_+-\ft\sigma_-$. For any other facet, \cite[Lemma~2.6]{GL17} gives $|\ft\sigma_F(\eta)|\le\frac{|\partial F|}{2\pi}\,|\eta|^{-1}|\sin\theta(\eta,F)|^{-1}$, where $\theta(\eta,F)$ is the angle between $\eta$ and $n_F$; in the region under consideration the direction of $\eta$ tends to $\pm\nu$ as $|\ip{\eta}{\nu}|\to\infty$, so $|\sin\theta(\eta,F)|$ is bounded away from zero.
+\end{proof}
+
+\section{Chains of faces and the structure of spectra}\label{sec:chains}
+
+Throughout this section $A\subset\R^n$ is a convex polytope with non-empty interior, $B\subset\R^m$ is a bounded measurable set, and $A\times B$ is assumed to be spectral.
+
+\subsection{A shifting lemma}
+The following lemma isolates the limiting procedure of \cite[Lemmas~6.2 and~6.4]{GL20}.
+
+\begin{lemma}\label{lem:shift}
+Let $\Lambda$ be a spectrum of $A\times B$ and let $w\in\R^n$. Then there is a spectrum $\Lambda'$ of $A\times B$ with the following properties.
+\begin{itemize}
+\item[(a)] If $X\subset\R^n$ is closed and $\Lambda$ obeys $X$, then $\Lambda'$ obeys $X$.
+\item[(b)] For any two distinct points of $\Lambda'$ with difference $(t,u)$ there exist integers $M_j\to+\infty$ and non-zero elements $(t_j,u_j)\in\Lambda-\Lambda$ such that $t_j-M_jw\to t$ and $u_j\to u$ as $j\to\infty$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+The sets $\Lambda_N=\Lambda-(Nw,0)$, $N=1,2,\dots$, are spectra of $A\times B$. Let $S$ be an infinite set of positive integers such that $\Lambda_N$, $N\in S$, converges weakly to a set $\Lambda'$; then $\Lambda'$ is a spectrum.
+
+(a) Let $\lambda',\lambda''\in\Lambda'$ be distinct. By weak convergence there are, for $N\in S$, points $\mu'_N,\mu''_N\in\Lambda$ with $\mu'_N-(Nw,0)\to\lambda'$ and $\mu''_N-(Nw,0)\to\lambda''$. Then $\mu''_N-\mu'_N\to\lambda''-\lambda'\ne0$, so $\lambda''-\lambda'$ is a limit of non-zero elements of $\Lambda-\Lambda$. The set $(X\times\R^m)\cup(\R^n\times\zs(\ft{\ind}_B))$ is closed, and the claim follows.
+
+(b) Choose $N'_j,N''_j\in S$ with $N'_j\to\infty$ and $M_j:=N''_j-N'_j\to+\infty$. By weak convergence there are $\mu'_j,\mu''_j\in\Lambda$ with $\mu'_j-(N'_jw,0)\to\lambda'$ and $\mu''_j-(N''_jw,0)\to\lambda''$. Then $(t_j,u_j):=\mu''_j-\mu'_j$ satisfies $(t_j-M_jw,u_j)\to\lambda''-\lambda'$; since $M_j\to\infty$, and (if $w=0$) since $\lambda'\neq\lambda''$, we have $(t_j,u_j)\neq0$ for large $j$.
+\end{proof}
+
+\subsection{Chains and the set \texorpdfstring{$H(A)$}{H(A)}}
+
+\begin{definition}\label{def:chain}
+A \emph{chain} of length $k\ge0$ in $A$ is a sequence $c=(F_0,F_1,\dots,F_k)$ with $F_0=A$ such that, for each $1\le j\le k$, $F_j$ is a facet of $F_{j-1}$ and there is a vector $\tau_j$ for which $F_j-\tau_j$ is also a facet of $F_{j-1}$. (The vector $\tau_j$ is unique and non-zero; $F_j-\tau_j$ is the facet of $F_{j-1}$ opposite to $F_j$.) For a chain $c$ we define the closed set
+\[
+X(c)=\bigcup_{j=1}^{k}\{t\in\R^n:\ \ip{t}{\tau_j}\in\Z\}\ \cup\ \zs(\ft\sigma_{F_k}).
+\]
+We define $H(A)=\bigcap_c X(c)$, the intersection being over all chains in $A$.
+\end{definition}
+
+For the chain of length $0$ we have $X(c)=\zs(\ft{\ind}_A)$, so $0\notin H(A)$. If $k=n$ then $F_k$ is a point and $\zs(\ft\sigma_{F_k})=\emptyset$. If $F_k$ is a segment with edge vector $\varepsilon$ then $\zs(\ft\sigma_{F_k})=\{t:\ip{t}{\varepsilon}\in\Z\setminus\{0\}\}$ by \eqref{eq:sinc}.
+
+\begin{example}
+Let $A\subset\R^2$ be a centrally symmetric convex polygon. The chains of length $2$ are the triples $(A,e,v)$ with $e$ an edge and $v$ an endpoint of $e$; here $\tau_1=\tau_e$ is the vector carrying the opposite edge onto $e$, and $\tau_2=\pm\varepsilon$ where $\varepsilon$ is the edge vector of $e$. The chains of length one give $\{\ip{t}{\tau_e}\in\Z\}\cup\{\ip{t}{\varepsilon}\in\Z\setminus\{0\}\}$, which is the set $H(A,e)$ of \cite[(6.1)]{GL20}; thus $H(A)$ is contained in the set denoted by the same symbol in \cite{GL20}. Similarly, for a three-dimensional polytope which is centrally symmetric with centrally symmetric facets, the chains $(A,F,e)$ of length two give the sets $H(A,F,e)$ of \cite[(8.1)]{GL20}.
+\end{example}
+
+\begin{lemma}\label{lem:H}
+Let $A\subset\R^n$ be a convex polytope with non-empty interior and $B\subset\R^m$ a bounded measurable set. If $A\times B$ is spectral, then it has a spectrum which obeys $H(A)$, that is, a spectrum $\Lambda$ with
+\[
+(\Lambda-\Lambda)\setminus\{0\}\subset\bigl(H(A)\times\R^m\bigr)\cup\bigl(\R^n\times\zs(\ft{\ind}_B)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+There are finitely many chains; we enumerate them as $c_0,c_1,\dots,c_N$ in such a way that their lengths are non-decreasing. Then $c_0=(A)$, and every proper initial segment of a chain $c_i$ appears as some $c_{i'}$ with $i'<i$. We construct spectra $\Lambda^{(0)},\Lambda^{(1)},\dots$ such that $\Lambda^{(i)}$ obeys $X(c_0),\dots,X(c_i)$; then $\Lambda^{(N)}$ obeys $H(A)$. For $\Lambda^{(0)}$ we take any spectrum, by \eqref{eq:orth}.
+
+Let $i\ge1$, $c=c_i=(F_0,\dots,F_k)$, $k\ge1$, with vectors $\tau_1,\dots,\tau_k$, and let $\Lambda=\Lambda^{(i-1)}$; in particular $\Lambda$ obeys $X(c')$ for $c'=(F_0,\dots,F_{k-1})$. Put $L_j=\lin(F_j)$, so that $\dim L_j=n-j$. Since $F_j$ and $F_j-\tau_j$ are distinct parallel facets of $F_{j-1}$ we have $\tau_j\in L_{j-1}\setminus L_j$, hence $L_{j-1}=L_j\oplus\R\tau_j$ and
+\[
+\R^n=L_k\oplus\R\tau_k\oplus\R\tau_{k-1}\oplus\dots\oplus\R\tau_1 .
+\]
+Let $w\in\R^n$ be the unique vector with
+\begin{equation}\label{eq:w}
+w\perp L_k,\qquad \ip{w}{\tau_k}=1,\qquad \ip{w}{\tau_j}=0\quad(1\le j<k).
+\end{equation}
+Let $\Lambda'$ be the spectrum given by Lemma~\ref{lem:shift} for $\Lambda$ and $w$. By part~(a), $\Lambda'$ obeys $X(c_0),\dots,X(c_{i-1})$. We show that $\Lambda'$ obeys $X(c)$ and put $\Lambda^{(i)}=\Lambda'$.
+
+Let $(t,u)$ be the difference of two distinct points of $\Lambda'$, and suppose that $\ft{\ind}_B(u)\ne0$ and $\ip{t}{\tau_j}\notin\Z$ for all $1\le j\le k$. We have to prove that $\ft\sigma_{F_k}(t)=0$. Let $M_j$ and $(t_j,u_j)$ be as in Lemma~\ref{lem:shift}(b), and write $t_j=t+M_jw+\varepsilon_j$ with $\varepsilon_j\to0$. For large $j$ we have $\ft{\ind}_B(u_j)\neq0$, and, for $l<k$, $\ip{t_j}{\tau_l}=\ip{t}{\tau_l}+\ip{\varepsilon_j}{\tau_l}\notin\Z$ by \eqref{eq:w}. Since $\Lambda$ obeys $X(c')$, we conclude that
+\begin{equation}\label{eq:zero}
+\ft\sigma_{F_{k-1}}(t_j)=0\qquad\text{for all large } j .
+\end{equation}
+Fix $q\in F_k$, let $\mathsf{p}$ be the orthogonal projection onto $L_{k-1}$ and let $K=F_{k-1}-q$, a convex polytope with non-empty interior in $L_{k-1}\cong\R^{d}$, $d=n-k+1$. By \eqref{eq:restrict} and \eqref{eq:zero}, $\ft{\ind}_K(\eta_j)=0$ for $\eta_j:=\mathsf{p}t_j$. The polytope $K$ has the facets $G=F_k-q$ and $G-\tau_k$, with outward unit normals $\nu$ and $-\nu$ (in $L_{k-1}$), and $\ip{\nu}{\tau_k}>0$. Since $w\perp L_k$, the vector $\mathsf{p}w$ is a multiple of $\nu$, and since $\ip{\mathsf{p}w}{\tau_k}=\ip{w}{\tau_k}=1$ we get $\mathsf{p}w=\nu/\ip{\nu}{\tau_k}$. Hence $\ip{\eta_j}{\nu}\to+\infty$ while $\eta_j-\ip{\eta_j}{\nu}\nu$ stays bounded, and
+\begin{equation}\label{eq:phase}
+\ip{\eta_j}{\tau_k}=\ip{t_j}{\tau_k}=\ip{t}{\tau_k}+M_j+\ip{\varepsilon_j}{\tau_k}.
+\end{equation}
+
+Suppose first that $d\ge2$. As $\sigma_{G-\tau_k}$ is the translate of $\sigma_G$ by $-\tau_k$, we have $\ft\sigma_{G-\tau_k}(\eta)=e^{2\pi i\ip{\eta}{\tau_k}}\ft\sigma_G(\eta)$, and Lemma~\ref{lem:facet} gives
+\[
+0=-2\pi i\ip{\eta_j}{\nu}\ft{\ind}_K(\eta_j)=\ft\sigma_G(\eta_j)\bigl(1-e^{2\pi i\ip{\eta_j}{\tau_k}}\bigr)+O\bigl(\ip{\eta_j}{\nu}^{-1}\bigr).
+\]
+Since $M_j$ is an integer, \eqref{eq:phase} shows that $1-e^{2\pi i\ip{\eta_j}{\tau_k}}\to1-e^{2\pi i\ip{t}{\tau_k}}\neq0$. Therefore $\ft\sigma_G(\eta_j)\to0$. On the other hand, $w$ is orthogonal to $L_k=\lin(G)$, so $\ip{w}{y}$ is constant for $y\in G$, and therefore
+\[
+|\ft\sigma_G(\eta_j)|=\Bigl|\int_{G}e^{-2\pi i\ip{t+\varepsilon_j}{y}}\,d\sigma_G(y)\Bigr|\longrightarrow|\ft\sigma_G(t)|=|\ft\sigma_{F_k}(t)| .
+\]
+Thus $\ft\sigma_{F_k}(t)=0$, as required.
+
+If $d=1$, then $K$ is the segment with endpoints $0$ and $-\tau_k$, so $\ft{\ind}_K(\eta_j)=0$ means $\ip{\eta_j}{\tau_k}\in\Z\setminus\{0\}$; by \eqref{eq:phase} this is impossible for large $j$ because $\ip{t}{\tau_k}\notin\Z$. Hence no such difference $(t,u)$ exists, which is the assertion in this case (here $\zs(\ft\sigma_{F_k})=\emptyset$).
+\end{proof}
+
+\begin{remark}
+By Lemma~\ref{lem:H} and Corollary~\ref{cor:window}, in order to answer Problem~\ref{prob:klm} positively for a given polytope $A$ it suffices to find a bounded, open, convex, origin-symmetric set $W$ with $|W|\ge|A|^{-1}$ and $2W\cap H(A)=\emptyset$. To show that a point $t$ does not belong to $H(A)$ it suffices to exhibit one chain $c$ with $t\notin X(c)$; we then say that the chain $c$ \emph{succeeds} at $t$, and otherwise that it \emph{fails} at $t$.
+\end{remark}
+
+\subsection{Chains through non-centrally-symmetric faces}
+If $A$ is a parallelohedron, every facet $F$ has an opposite translate $F-\tau_F$, so all facets give chains of length one. The facets of $F$, however, need not be centrally symmetric (this happens for the $24$-cell, whose facets are octahedra with triangular $2$-faces), and then no chain of length two passes through them. The next lemma, which we state in dimension four, extracts information from such faces. It will be used in Sections~\ref{sec:four} and~\ref{sec:computer}.
+
+Let $A\subset\R^4$ be a convex polytope with non-empty interior. Let $\mathcal T_2(A)$ be the set of pairs $(F,G)$ where $F$ is a facet of $A$ which is centrally symmetric with respect to a point $c_F$ and has an opposite translate $F-\tau_F$ which is a facet of $A$, and $G$ is a $2$-face of $F$. Let $\mathcal T_3(A)$ be the set of triples $(F,G,e)$ where $(F,G)\in\mathcal T_2(A)$ and $e$ is an edge of $G$ such that no other edge of $G$ is parallel to $e$. For an edge $e$ we denote by $c_e$ its midpoint and, by abuse of notation, by $e$ also its edge vector (defined up to sign). For $(F,G)\in\mathcal T_2(A)$ put
+\[
+g_{F,G}(t)=\int_G e^{-2\pi i\ip{t}{x-c_F}}\,d\sigma_G(x),
+\]
+and define the closed sets
+\begin{align*}
+X^*(F,G)&=\{t:\ \ip{t}{\tau_F}\in\Z\}\cup\{t:\ \im g_{F,G}(t)=0\},\\
+X^*(F,G,e)&=\{t:\ \ip{t}{\tau_F}\in\Z\}\cup\{t:\ \ip{t}{e}\in\Z\setminus\{0\}\}\cup\{t:\ \ip{t}{2(c_e-c_F)}\in\Z+\half\}.
+\end{align*}
+Finally let
+\[
+H^*(A)=H(A)\ \cap\bigcap_{(F,G)\in\mathcal T_2(A)}X^*(F,G)\ \cap\bigcap_{(F,G,e)\in\mathcal T_3(A)}X^*(F,G,e).
+\]
+
+\begin{lemma}\label{lem:Hstar}
+Let $A\subset\R^4$ be a convex polytope with non-empty interior and $B\subset\R^m$ a bounded measurable set. If $A\times B$ is spectral, then it has a spectrum which obeys $H^*(A)$.
+\end{lemma}
+
+\begin{proof}
+Start with a spectrum obeying $H(A)$ (Lemma~\ref{lem:H}). We process the finitely many elements of $\mathcal T_2(A)$ and then those of $\mathcal T_3(A)$ one at a time, each time replacing the current spectrum $\Lambda$ by the spectrum $\Lambda'$ of Lemma~\ref{lem:shift} for a suitable $w$. By Lemma~\ref{lem:shift}(a) all the conditions obtained earlier are preserved, so it suffices to prove the following two claims.
+
+\smallskip\noindent\emph{Depth two.} Let $(F,G)\in\mathcal T_2(A)$ and let $\Lambda$ obey $X((A,F))=\{\ip{t}{\tau_F}\in\Z\}\cup\zs(\ft\sigma_F)$. Fix a point $c_G\in G$. Since $\tau_F\notin\lin(F)$ and $c_G-c_F\in\lin(F)\setminus\lin(G)$, we have $\R^4=\lin(G)\oplus\R(c_G-c_F)\oplus\R\tau_F$, and we let $w$ be the vector with
+\[
+w\perp\lin(G),\qquad \ip{w}{c_G-c_F}=1,\qquad \ip{w}{\tau_F}=0 .
+\]
+We claim that $\Lambda'$ obeys $X^*(F,G)$. Let $(t,u)$ be a difference of two distinct points of $\Lambda'$ with $\ft{\ind}_B(u)\neq0$ and $\ip{t}{\tau_F}\notin\Z$, and let $M_j$, $(t_j,u_j)$, $t_j=t+M_jw+\varepsilon_j$ be as in Lemma~\ref{lem:shift}(b). As in the proof of Lemma~\ref{lem:H}, $\ft\sigma_F(t_j)=0$ for large $j$. Let $\mathsf{p}$ be the orthogonal projection onto $\lin(F)$, $K=F-c_F$ and $\eta_j=\mathsf{p}t_j$, so that $\ft{\ind}_K(\eta_j)=0$ by \eqref{eq:restrict}. The polytope $K\subset\lin(F)\cong\R^3$ is symmetric about the origin and has the facets $G_0=G-c_F$ and $-G_0$, with outward unit normals $\nu$ and $-\nu$; as before, $\mathsf{p}w$ is a positive multiple of $\nu$, so $\ip{\eta_j}{\nu}\to+\infty$ with $\eta_j-\ip{\eta_j}{\nu}\nu$ bounded. Since $\ft\sigma_{-G_0}(\eta)=\overline{\ft\sigma_{G_0}(\eta)}$, Lemma~\ref{lem:facet} gives
+\[
+0=-2\pi i\ip{\eta_j}{\nu}\ft{\ind}_K(\eta_j)=2i\,\im\ft\sigma_{G_0}(\eta_j)+O\bigl(\ip{\eta_j}{\nu}^{-1}\bigr).
+\]
+Now $\ip{w}{x-c_F}=\ip{w}{c_G-c_F}=1$ for all $x\in G$, hence
+\[
+\ft\sigma_{G_0}(\eta_j)=\int_G e^{-2\pi i\ip{t_j}{x-c_F}}\,d\sigma_G(x)=e^{-2\pi iM_j}\,g_{F,G}(t+\varepsilon_j)=g_{F,G}(t+\varepsilon_j)\longrightarrow g_{F,G}(t),
+\]
+because $M_j$ is an integer. Therefore $\im g_{F,G}(t)=0$.
+
+\smallskip\noindent\emph{Depth three.} Let $(F,G,e)\in\mathcal T_3(A)$ and let $\Lambda$ obey $X^*(F,G)$. Let $\nu_3\in\lin(G)$ be the unit normal of $e$ in $\lin(G)$ pointing out of $G$. Since $c_e-c_F\in\lin(F)\setminus\lin(G)$, we have $\R^4=\lin(G)\oplus\R(c_e-c_F)\oplus\R\tau_F$, and we let $w$ be the vector with
+\[
+\ip{w}{y}=\ip{\nu_3}{y}\ \ (y\in\lin(G)),\qquad \ip{w}{c_e-c_F}=0,\qquad\ip{w}{\tau_F}=0 .
+\]
+We claim that $\Lambda'$ obeys $X^*(F,G,e)$. Let $(t,u)$ be a difference of two distinct points of $\Lambda'$ with $\ft{\ind}_B(u)\ne0$ and $\ip{t}{\tau_F}\notin\Z$, and let $M_j$, $t_j=t+M_jw+\varepsilon_j$, $u_j$ be as before. For large $j$ we have $\ft{\ind}_B(u_j)\ne0$ and $\ip{t_j}{\tau_F}=\ip{t+\varepsilon_j}{\tau_F}\notin\Z$, hence $\im g_{F,G}(t_j)=0$. Let $\mathsf{p}$ now denote the orthogonal projection onto $\lin(G)$ and $\eta_j=\mathsf{p}t_j=\mathsf{p}t+M_j\nu_3+\mathsf{p}\varepsilon_j$. Writing $x-c_F=(x-c_e)+(c_e-c_F)$ and using $\ip{w}{c_e-c_F}=0$ we get
+\[
+g_{F,G}(t_j)=e^{-2\pi i\ip{t+\varepsilon_j}{c_e-c_F}}\ \ft{\ind}_{G-c_e}(\eta_j),
+\]
+where $G-c_e$ is regarded as a polygon in $\lin(G)$. This polygon has the edge $e_0=e-c_e$ with outward normal $\nu_3$ and, by the definition of $\mathcal T_3(A)$, no edge with outward normal $-\nu_3$. Hence by Lemma~\ref{lem:facet} and \eqref{eq:sinc}, and since $\nu_3\perp e$,
+\[
+-2\pi i\ip{\eta_j}{\nu_3}\,\ft{\ind}_{G-c_e}(\eta_j)=\ft\sigma_{e_0}(\eta_j)+O(M_j^{-1})=|e|\sinc\ip{t+\varepsilon_j}{e}+O(M_j^{-1}).
+\]
+Multiplying the last two displays we obtain
+\[
+0=2\pi\ip{\eta_j}{\nu_3}\,\im g_{F,G}(t_j)=\re\Bigl(e^{-2\pi i\ip{t+\varepsilon_j}{c_e-c_F}}\bigl(|e|\sinc\ip{t+\varepsilon_j}{e}+O(M_j^{-1})\bigr)\Bigr),
+\]
+and letting $j\to\infty$,
+\[
+\sinc\ip{t}{e}\cdot\cos\bigl(2\pi\ip{t}{c_e-c_F}\bigr)=0 .
+\]
+Thus $\ip{t}{e}\in\Z\setminus\{0\}$ or $\ip{t}{2(c_e-c_F)}\in\Z+\half$.
+\end{proof}
+
+\begin{remark}\label{rem:sym}
+Suppose that $G$ is centrally symmetric with centre $c_G$. Then $g_{F,G}(t)=e^{-2\pi i\ip{t}{c_G-c_F}}\rho(t)$ with $\rho$ real-valued, $|\rho|=|\ft\sigma_G|$, and the opposite face $2c_F-G$ of $F$ equals $G-\tau_G$ with $\tau_G=2(c_G-c_F)$. Since $\im g_{F,G}(t)=-\sin(\pi\ip{t}{\tau_G})\rho(t)$, we have $\im g_{F,G}(t)=0$ if and only if $\ip{t}{\tau_G}\in\Z$ or $\ft\sigma_G(t)=0$; thus $X^*(F,G)$ coincides with the set $X((A,F,G))$ of Definition~\ref{def:chain}, which already occurs in the definition of $H(A)$. The new information in Lemma~\ref{lem:Hstar} comes from the faces $G$ that are not centrally symmetric.
+\end{remark}
+
+\section{Zonotopes}\label{sec:zono}
+
+\subsection{Unimodular systems and the normal form}
+
+\begin{definition}
+A \emph{unimodular system} in a real vector space $E$ of dimension $n$ is a finite set $D\subset E\setminus\{0\}$ of pairwise non-parallel vectors spanning $E$ such that every basis of $E$ contained in $D$ generates the same lattice $\Lambda(D)=\Z D$.
+\end{definition}
+
+Let $D$ be a unimodular system in $\R^n$, $\Lambda=\Lambda(D)$, and let $\omega=(\omega_d)_{d\in D}$ be positive weights. Put
+\[
+Q=\sum_{d\in D}\omega_d\,dd^{\T},\qquad g_d=\omega_dQ^{-1}d,\qquad Z(D,\omega)=\sum_{d\in D}\bigl[-\half g_d,\half g_d\bigr].
+\]
+$Q$ is positive definite since $D$ spans $\R^n$.
+
+\begin{proposition}[Shephard, McMullen, Erdahl]\label{prop:normal}
+Let $A\subset\R^n$ be a zonotope with non-empty interior which tiles $\R^n$ by translations. Then there are a unimodular system $D$ in $\R^n$, positive weights $\omega$, a matrix $M\in GL_n(\R)$ and a vector $a\in\R^n$ such that $A=M\,Z(D,\omega)+a$.
+\end{proposition}
+
+\begin{proof}[Proof (references)]
+Write $A=a+\sum_i[-\half h_i,\half h_i]$ with pairwise non-parallel generators $h_i$. By the work of Shephard \cite{She74} and McMullen \cite{McM75} (see also Erdahl \cite{Erd99}), a zonotope tiles space by translations if and only if its generators are, up to non-zero scalar factors, a linear image of a unimodular system: $h_i=\omega_iNd_i$ with $N\in GL_n(\R)$, $\omega_i>0$ and $D=\{d_i\}$ unimodular. This may also be seen as follows. Every belt of a parallelohedron consists of four or six facets \cite{Ven54,McM80}. For a zonotope, the belts correspond to the flats of codimension two of the linear matroid of the generators, and the number of facets in a belt is twice the number of hyperplane flats containing the given flat. A minor isomorphic to the four-point line $U_{2,4}$ would give a flat of codimension two contained in at least four hyperplane flats, i.e.\ a belt with at least eight facets, contradicting the theorem of Venkov and McMullen; hence the matroid has no such minor. By Tutte's theorem it is binary, and a binary matroid representable over $\R$ is regular, i.e.\ representable by the columns of a totally unimodular matrix, which form a unimodular system; finally, representations of a regular matroid over a field are unique up to linear maps and scaling of the vectors \cite{BL76}, \cite{Oxl11}. Given $h_i=\omega_iNd_i$, let $Q=\sum_i\omega_id_id_i^{\T}$ and $M=NQ$; then $h_i=M(\omega_iQ^{-1}d_i)$.
+\end{proof}
+
+By Lemma~\ref{lem:affine} it therefore suffices to study the zonotopes $Z(D,\omega)$. The normalisation by $Q^{-1}$ is chosen so that the facet vectors of $Z(D,\omega)$ become the vectors of the dual lattice described in the next lemma (in the language of \cite{Erd99}, $Z(D,\omega)$ is a Voronoi cell of the dual lattice $\Lambda^*$ for the metric $Q$).
+
+\begin{lemma}\label{lem:flats}
+Let $D$ be a unimodular system in $\R^n$, $\Lambda=\Lambda(D)$, and let $E$ be a hyperplane spanned by $D\cap E$.
+\begin{itemize}
+\item[(a)] There is a vector $\varphi_E$, unique up to sign, with $\varphi_E\perp E$ and $\ip{d}{\varphi_E}\in\{1,-1\}$ for all $d\in D\setminus E$. It belongs to the dual lattice $\Lambda^*$.
+\item[(b)] $D\cap E$ is a unimodular system in $E$ and $\Lambda(D\cap E)=\Lambda\cap E$.
+\item[(c)] The vectors $\varphi_E$, where $E$ ranges over all such hyperplanes, generate $\Lambda^*$. In particular, if $t\in\R^n$ satisfies $\ip{t}{\varphi_E}\in\Z$ for all $E$, then $t\in\Lambda$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Let $B'\subset D\cap E$ be a basis of $E$ and $d\in D\setminus E$. Then $B'\cup\{d\}$ is a basis of $\Lambda$, so $\Lambda\cap E=\Z B'$; this proves (b). Let $\varphi$ be the vector with $\varphi\perp E$, $\ip{d}{\varphi}=1$; it is an element of the basis of $\Lambda^*$ dual to $B'\cup\{d\}$. If $d'\in D\setminus E$ is another vector, then $\ip{d'}{\varphi}\in\Z\setminus\{0\}$, and exchanging the roles of $d$ and $d'$ shows that $\ip{d}{\varphi/\ip{d'}{\varphi}}\in\Z$, hence $\ip{d'}{\varphi}=\pm1$. This proves (a). For (c), let $B\subset D$ be a basis of $\R^n$. For each $b\in B$ the hyperplane spanned by $B\setminus\{b\}$ is of the above type, and the corresponding $\varphi$ is, up to sign, the element of the dual basis of $B$ corresponding to $b$. Since $B$ is a basis of $\Lambda$, its dual basis generates $\Lambda^*$.
+\end{proof}
+
+\begin{lemma}\label{lem:zfacets}
+Let $A=Z(D,\omega)$. The facets of $A$ are the faces $F_\varphi$ of $A$ in the directions $Q\varphi$, where $\varphi=\pm\varphi_E$ and $E$ ranges over the hyperplanes spanned by subsets of $D$. Moreover
+\[
+F_\varphi=\half\varphi+\sum_{d\in D\cap E}\bigl[-\half g_d,\half g_d\bigr],\qquad F_{-\varphi}=F_\varphi-\varphi,
+\]
+so that the facet vector of $F_\varphi$ is $\tau_{F_\varphi}=\varphi$, and $\lin(F_\varphi)=Q^{-1}E$.
+\end{lemma}
+
+\begin{proof}
+The face of $A$ in direction $m$ is $\half\sum_{d}\sgn\ip{g_d}{m}\,g_d+\sum_{d:\,\ip{g_d}{m}=0}[-\half g_d,\half g_d]$. Here $\ip{g_d}{m}=\omega_d\ip{d}{Q^{-1}m}$, so with $\varphi=Q^{-1}m$ this face has dimension $n-1$ if and only if $D\cap\varphi^\perp$ spans the hyperplane $E=\varphi^\perp$, and we may then normalise $\varphi=\pm\varphi_E$. In that case $\sgn\ip{g_d}{m}=\ip{d}{\varphi}$ for all $d\in D$ by Lemma~\ref{lem:flats}(a), and
+\[
+\sum_{d\in D}\ip{d}{\varphi}\,g_d=Q^{-1}\Bigl(\sum_{d\in D}\omega_d\,dd^{\T}\Bigr)\varphi=\varphi .\qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:zvol}
+$|Z(D,\omega)|=\covol(\Lambda(D))^{-1}$.
+\end{lemma}
+
+\begin{proof}
+Let $\delta=\covol(\Lambda)$, so that $|\det(d)_{d\in B}|=\delta$ for every basis $B\subset D$. By the volume formula for zonotopes and the Cauchy--Binet formula,
+\begin{align*}
+|Z(D,\omega)|&=\sum_{B}\bigl|\det(g_d)_{d\in B}\bigr|=\frac{\delta}{\det Q}\sum_B\prod_{d\in B}\omega_d,\\
+\det Q&=\sum_B\prod_{d\in B}\omega_d\,\det(d)_{d\in B}^2=\delta^2\sum_B\prod_{d\in B}\omega_d,
+\end{align*}
+where $B$ ranges over the bases of $\R^n$ contained in $D$.
+\end{proof}
+
+\subsection{The window}
+For a unimodular system $D$ with weights $\omega$ define
+\begin{equation}\label{eq:Wz}
+W(D,\omega)=\bigl\{t\in\R^n:\ 2\,t^{\T}Q^{-1}y<y^{\T}Q^{-1}y\ \text{ for all } y\in\Lambda(D)\setminus\{0\}\bigr\}.
+\end{equation}
+This is the open Voronoi cell of the lattice $\Lambda(D)$ with respect to the Euclidean structure defined by $Q^{-1}$. It is bounded, open, convex and origin-symmetric, and
+\begin{equation}\label{eq:2W}
+2W(D,\omega)=\bigl\{t:\ t^{\T}Q^{-1}y<y^{\T}Q^{-1}y\ \text{ for all } y\in\Lambda(D)\setminus\{0\}\bigr\}.
+\end{equation}
+If $n=0$ we put $W=\{0\}$.
+
+\begin{theorem}\label{thm:W}
+Let $D$ be a unimodular system in $\R^n$ with positive weights $\omega$, $A=Z(D,\omega)$ and $W=W(D,\omega)$. Then
+\begin{itemize}
+\item[(a)] $|W|=|A|^{-1}$;
+\item[(b)] for every $t\in2W$ there is a chain $(F_0,\dots,F_k)$ in $A$, $k\ge0$, with vectors $\tau_1,\dots,\tau_k$, such that $\ip{t}{\tau_j}\notin\Z$ for all $1\le j\le k$ and $t\perp\lin(F_k)$;
+\item[(c)] $2W\cap H(A)=\emptyset$.
+\end{itemize}
+\end{theorem}
+
+We need two lemmas. For a hyperplane $E$ spanned by $D\cap E$ let
+\[
+Q_E=\sum_{d\in D\cap E}\omega_d\,dd^{\T},
+\]
+a symmetric positive semidefinite matrix with range $E$ and kernel $E^\perp$, and let $Q_E^+$ be its Moore--Penrose pseudo-inverse; thus $Q_E^+$ vanishes on $E^\perp$, maps $E$ onto $E$, and $Q_EQ_E^+=Q_E^+Q_E$ is the orthogonal projection onto $E$.
+
+\begin{lemma}[Rayleigh monotonicity]\label{lem:rayleigh}
+For all $y\in E$ we have $y^{\T}Q^{-1}y\le y^{\T}Q_E^+y$.
+\end{lemma}
+
+\begin{proof}
+For a symmetric positive semidefinite matrix $S$ and $y$ in the range of $S$ we have $y^{\T}S^+y=\max_{s\in\R^n}\bigl(2\ip{s}{y}-s^{\T}Ss\bigr)$. Since $Q-Q_E=\sum_{d\notin E}\omega_d\,dd^{\T}$ is positive semidefinite, $2\ip{s}{y}-s^{\T}Qs\le2\ip{s}{y}-s^{\T}Q_Es$ for every $s$, and the claim follows by taking maxima.
+\end{proof}
+
+\begin{lemma}[Restriction to a facet]\label{lem:restrict}
+Let $E$ be a hyperplane spanned by $D\cap E$, let $D_1=D\cap E$ with the weights $\omega|_{D_1}$, and let $A_1=Z(D_1,\omega|_{D_1})\subset E$, $W_1=W(D_1,\omega|_{D_1})\subset E$ be defined as above inside the Euclidean space $E$ (with $Q_E|_E$ in place of $Q$). Let $\varphi=\pm\varphi_E$ and $\iota=Q^{-1}Q_E$. Then:
+\begin{itemize}
+\item[(a)] $\iota$ maps $E$ isomorphically onto $\lin(F_\varphi)$ and $F_\varphi=\half\varphi+\iota(A_1)$;
+\item[(b)] if $(F'_0,\dots,F'_k)$ is a chain in $A_1$ with vectors $\tau'_1,\dots,\tau'_k$, then $(A,F_\varphi,\half\varphi+\iota F'_1,\dots,\half\varphi+\iota F'_k)$ is a chain in $A$ with vectors $\varphi,\iota\tau'_1,\dots,\iota\tau'_k$;
+\item[(c)] for $t\in\R^n$ put $t^{(1)}=\iota^{\T}t=Q_EQ^{-1}t\in E$. Then $\ip{t}{\iota x}=\ip{t^{(1)}}{x}$ for all $x\in E$; and if $t\in2W$ then $t^{(1)}\in2W_1$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) The generators of $A_1$ are $g'_d=\omega_dQ_E^+d$, $d\in D_1$, and $\iota g'_d=\omega_dQ^{-1}Q_EQ_E^+d=\omega_dQ^{-1}d=g_d$ because $d\in E$. Since $Q_E$ is injective on $E$, so is $\iota$. Now use Lemma~\ref{lem:zfacets}. Part (b) follows from (a), since $\iota$ is linear and injective on $E$, and since $(A,F_\varphi)$ is a chain with vector $\varphi$ by Lemma~\ref{lem:zfacets}. (c) The first assertion is the definition of the transpose. Let $t\in2W$ and $y\in(\Lambda\cap E)\setminus\{0\}$; recall that $\Lambda(D_1)=\Lambda\cap E$ by Lemma~\ref{lem:flats}(b). Then
+\[
+(t^{(1)})^{\T}Q_E^+y=t^{\T}Q^{-1}Q_EQ_E^+y=t^{\T}Q^{-1}y<y^{\T}Q^{-1}y\le y^{\T}Q_E^+y
+\]
+by \eqref{eq:2W} and Lemma~\ref{lem:rayleigh}, which means that $t^{(1)}\in2W_1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:W}]
+(a) The Lebesgue measure of a Voronoi cell of $\Lambda$ (with respect to any Euclidean structure) is $\covol(\Lambda)$; now apply Lemma~\ref{lem:zvol}.
+
+(b) We argue by induction on $n$, the case $n=0$ being trivial. Let $n\ge1$ and $t\in2W$. If $t=0$ we take the chain $(A)$ of length $0$. Let $t\ne0$. Taking $y=t$ in \eqref{eq:2W} we see that $2W\cap\Lambda=\{0\}$, hence $t\notin\Lambda$, and by Lemma~\ref{lem:flats}(c) there is a hyperplane $E$ spanned by $D\cap E$ with $\ip{t}{\varphi}\notin\Z$, $\varphi=\varphi_E$. By Lemma~\ref{lem:restrict}(c), $t^{(1)}\in2W_1$, and by the induction hypothesis applied to the unimodular system $D\cap E$ in $E$ (Lemma~\ref{lem:flats}(b)) there is a chain $(F'_0,\dots,F'_k)$ in $A_1$ with $\ip{t^{(1)}}{\tau'_j}\notin\Z$ for all $j$ and $t^{(1)}\perp\lin(F'_k)$. The chain in $A$ given by Lemma~\ref{lem:restrict}(b) has the vectors $\varphi$ and $\iota\tau'_j$, with $\ip{t}{\varphi}\notin\Z$ and $\ip{t}{\iota\tau'_j}=\ip{t^{(1)}}{\tau'_j}\notin\Z$, and its last face $F$ satisfies $\lin(F)=\iota\lin(F'_k)$, so that $t\perp\lin(F)$.
+
+(c) Let $t\in2W$ and let $c=(F_0,\dots,F_k)$ be the chain given by (b). Since $t\perp\lin(F_k)$ we have $|\ft\sigma_{F_k}(t)|=|F_k|\ne0$, see \eqref{eq:restrict}. Hence $t\notin X(c)$, and so $t\notin H(A)$.
+\end{proof}
+
+\subsection{Proof of Theorem~A}
+Let $A$ be a zonotope with non-empty interior such that $A\times B$ is spectral. By Theorem~\ref{thm:KLM}, $A$ tiles $\R^n$ by translations, and by Proposition~\ref{prop:normal} and Lemma~\ref{lem:affine} we may assume that $A=Z(D,\omega)$ for a unimodular system $D$ with positive weights $\omega$. By Lemma~\ref{lem:H} there is a spectrum of $A\times B$ which obeys $H(A)$. The set $W=W(D,\omega)$ is bounded, open, convex and origin-symmetric, $|W|=|A|^{-1}$ and $2W\cap H(A)=\emptyset$ by Theorem~\ref{thm:W}. By Corollary~\ref{cor:window}, $B$ is spectral. \qed
+
+\begin{remark}
+(1) Theorem~\ref{thm:W} is an analogue, for our refined set $H(A)$, of the existence of a window with $|W|=|A|^{-1}$ conjectured in \cite[Section~8]{GL20} for three-dimensional polytopes which tile by translations. It is weaker than that conjecture, because our $H(A)$ is smaller than the set considered there: for instance, if $A$ is the unit cube then $t=(\half,0,0)$ belongs to $2W=(-1,1)^3$ and to the set $H(A)$ of \cite[(8.2)]{GL20} (for a facet $F$ orthogonal to $t$ one has $\ip{t}{\tau_{F,e}}=0\in\Z$), but not to ours, since the chain $(A,F)$ of length one succeeds at $t$. By Lemma~\ref{lem:H} the weaker statement suffices. For $n=2$, part~(b) of Theorem~\ref{thm:W} shows that $2W$ is disjoint from the set $H(A)$ of \cite[(6.1)]{GL20}, so that $W$ is a window in the sense of \cite{GL20}. The construction generalises the dual Voronoi windows which are used in \cite{Kit26} for three of the five types of three-dimensional parallelohedra.
+
+(2) The statements of Theorem~\ref{thm:W} were also tested numerically (random weights; the square, the hexagon, the five three-dimensional parallelohedra, the four-dimensional permutohedron, a unimodular system with nine elements in $\R^4$, and the system $R_{10}$ in $\R^5$): for all sampled points of $2W\setminus\{0\}$ a chain as in (b) was found, all sampled points of $\Lambda\setminus\{0\}$ lay in $H(A)$, and $|A|\covol(\Lambda)=1$. These experiments are not used in the proofs.
+
+(3) For a parallelohedron which is not a zonotope the induction in the proof of Theorem~\ref{thm:W}(b) breaks down: a face $G$ of codimension two lying in a belt of six facets need not be centrally symmetric, the opposite face of the facet is then $2c_F-G$ rather than a translate of $G$, and the limiting argument only yields the condition $\im g_{F,G}(t)=0$ of Lemma~\ref{lem:Hstar}, which defines a real hypersurface rather than an arithmetic condition. This is the reason for the third limiting step in Lemma~\ref{lem:Hstar}.
+\end{remark}
+
+\section{Dimension four: the \texorpdfstring{$24$}{24}-cell and its sums with zonotopes}\label{sec:four}
+
+\subsection{The lattice \texorpdfstring{$D_4$}{D4} and the \texorpdfstring{$24$}{24}-cell}\label{ss:d4}
+We use the following standard facts (see e.g.\ \cite{CS99}). Let $D_4=\{x\in\Z^4:\ x_1+x_2+x_3+x_4\ \text{even}\}$; it has covolume $2$ and its $24$ minimal vectors are the \emph{roots} $\pm e_i\pm e_j$ ($i<j$), of norm $\sqrt2$; we denote the set of roots by $R$. The roots generate $D_4$. The dual lattice is $D_4^*=\Z^4\cup(h+\Z^4)$, $h=(\half,\half,\half,\half)$, of covolume $\half$; its $24$ minimal vectors, of norm $1$, are $\pm e_i$ and $(\pm\half,\pm\half,\pm\half,\pm\half)$, and we denote this set by $V$. We have $2D_4^*\subset D_4$ and
+\begin{equation}\label{eq:vr}
+\ip{v}{r}\in\{0,\pm1\}\qquad(v\in V,\ r\in R).
+\end{equation}
+The Voronoi cell of $D_4$ is the regular $24$-cell
+\[
+P=\Vor(D_4)=\{x\in\R^4:\ |\ip{x}{r}|\le1\ \text{for all } r\in R\}=\conv(V),\qquad |P|=2 .
+\]
+Let $\mathcal G$ be the group of orthogonal transformations preserving $D_4$ (the Weyl group $W(F_4)$, of order $1152$; it acts on the $12$ lines spanned by $V$ through a quotient of order $576$). It preserves $D_4^*$, $R$, $V$ and $P$, and since $P$ is a regular polytope, $\mathcal G$ acts transitively on the faces of $P$ of each dimension; in particular it is transitive on $R$ and on $V$.
+
+\emph{Frames.} The $24$ vectors of $V$ span $12$ lines, which split into three \emph{frames} of four mutually orthogonal lines: the lines spanned by the $e_i$; by the vectors $(\pm\half,\pm\half,\pm\half,\pm\half)$ with an even number of minus signs; and by those with an odd number of minus signs. Two non-parallel vectors of $V$ are orthogonal if they belong to the same frame and have inner product $\pm\half$ otherwise. For $v\in V$, the lines of $V$ orthogonal to $v$ are exactly the other three lines of the frame of $v$.
+
+\emph{Facets.} The facets of $P$ are $F^P_r=P\cap\{\ip{x}{r}=1\}$, $r\in R$. For each root $r$ there are mutually orthogonal vectors $a_1,a_2,a_3\perp r$ with $|a_i|^2=\half$ such that
+\begin{equation}\label{eq:oct}
+F_r^P=\half r+\Oct_r,\qquad \Oct_r=\conv(\pm a_1,\pm a_2,\pm a_3),\qquad 2a_i\in R,\qquad a_i\pm a_j\in V\ (i\ne j).
+\end{equation}
+The roots orthogonal to $r$ are $\pm2a_1,\pm2a_2,\pm2a_3$. The six lines of $V$ orthogonal to $r$ are spanned by the six vectors $a_i\pm a_j$ ($i<j$); they are the directions of the edges of the octahedron $\Oct_r$. For $r=e_1+e_2$ one may take $a_1=\half(e_1-e_2)$, $a_2=\half(e_3+e_4)$, $a_3=\half(e_3-e_4)$; the general case follows by transitivity of $\mathcal G$ on $R$. Since $P=-P$, the facet vector of $F^P_r$ is $r$.
+
+\subsection{The polytopes \texorpdfstring{$P+Z(U)$}{P+Z(U)}}
+Let $U\subset V$ be a set of pairwise non-parallel vectors and let $\omega=(\omega_d)_{d\in U}$ be positive numbers. We put
+\[
+Z(U,\omega)=\sum_{d\in U}\omega_d\bigl[-\half d,\half d\bigr],\qquad A=A(U,\omega)=P+Z(U,\omega),\qquad T=T(U,\omega)=I+\sum_{d\in U}\omega_d\,dd^{\T}.
+\]
+For a root $r$ let $U_r=U\cap r^\perp$ and $T_r=I+\sum_{d\in U_r}\omega_d\,dd^{\T}$. We say that $U$ \emph{contains a frame} if it contains a vector from each of the four lines of a frame, and that $U$ \emph{contains an orthogonal triple} if it contains vectors from three lines of one frame. For $\gamma\in\mathcal G$ we have $\gamma A(U,\omega)=A(\gamma U,\omega\circ\gamma^{-1})$ and $T(\gamma U,\omega\circ\gamma^{-1})=\gamma T\gamma^{-1}$, so by Lemma~\ref{lem:affine} the set $U$ matters only up to the action of $\mathcal G$ on the $12$ lines (and up to signs).
+
+The following classification is the basis of our proof of Theorem~B.
+
+\begin{theorem}[Delone, Shtogrin, Grishukhin, Deza--Grishukhin]\label{thm:class}
+Every four-dimensional parallelohedron is either a zonotope or an affine image of $A(U,\omega)=P+Z(U,\omega)$ for some set $U\subset V$ of pairwise non-parallel vectors and some $\omega\in(0,\infty)^U$. There are $52$ combinatorial types of four-dimensional parallelohedra: $17$ zonotopal types and $35$ types of the form $P+Z(U)$.
+\end{theorem}
+
+\begin{proof}[Derivation from the literature]
+The statement is not formulated in this form in a single place, so we indicate how it follows. By Grishukhin's theorem \cite{Gr04}, a parallelohedron of non-zero width in the direction of a vector $z$ is the Minkowski sum of a segment parallel to $z$ and a parallelohedron of zero width in that direction; iterating, every parallelohedron is the sum of a zonotope and a parallelohedron of zero width in all directions. By the classification of Delone \cite{Del29} and Shtogrin \cite{Sht73} (which includes Voronoi's conjecture in dimension four), a four-dimensional parallelohedron of zero width which is not a point is an affine image of the $24$-cell $P$. Hence a four-dimensional parallelohedron is a zonotope or an affine image of a sum $P+\sum_z\omega_z[-\half z,\half z]$ with $\omega_z>0$ \cite[Theorem~1]{DG08}. If such a sum is a parallelohedron, so is each $P+\omega_z[-\half z,\half z]$, and by \cite[Proposition~3]{DG08} this is the case if and only if $z$ is parallel to an edge of $P=\Vor(D_4)$, i.e.\ to a vector of $V$. The sets $U$ which occur are determined in \cite[Propositions~4 and~5, Table~2]{DG08}: there are $35$ of them up to symmetry (compare Proposition~\ref{prop:adm} and Remark~\ref{rem:35}). (The numbering refers to the arXiv version of \cite{DG08}.)
+\end{proof}
+
+\begin{lemma}[Facets]\label{lem:facets4}
+Let $A=A(U,\omega)$. The facets of $A$ are the following.
+\begin{itemize}
+\item[(a)] For each root $r$, the face of $A$ in direction $r$,
+\[
+F_r=\half Tr+K_r,\qquad K_r=\Oct_r+Z(U_r,\omega|_{U_r})\subset r^\perp .
+\]
+It is centrally symmetric with centre $c_{F_r}=\half Tr$, and $F_{-r}=F_r-Tr$; thus $(A,F_r)$ is a chain with $\tau_{F_r}=Tr$.
+\item[(b)] For each $f\in V$ such that $U$ contains vectors $d_1,d_2,d_3$ from the three lines of $V$ orthogonal to $f$, the face of $A$ in direction $f$, which is a translate of the box $\sum_{i=1}^3\omega_{d_i}[-\half d_i,\half d_i]$. Its facet vector is $T(2f)$ if $\pm f\notin U$, and $T(2f)-\omega_{\pm f}f$ if $\pm f\in U$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+The face of $A$ in a direction $m\ne0$ is
+\begin{equation}\label{eq:face}
+F^P(m)+\half\sum_{d\in U}\sgn\ip{d}{m}\,\omega_d\,d+\sum_{d\in U\cap m^\perp}\omega_d\bigl[-\half d,\half d\bigr],
+\end{equation}
+where $F^P(m)$ is the face of $P$ in direction $m$; it is a facet if and only if $\lin F^P(m)+\spn(U\cap m^\perp)$ has dimension three.
+
+If $F^P(m)$ is a facet of $P$, then $m$ is a positive multiple of a root $r$, and \eqref{eq:face}, \eqref{eq:oct} and \eqref{eq:vr} give $F_r=\half r+\half\sum_{d\in U}\ip{d}{r}\omega_d\,d+K_r=\half Tr+K_r$. Since $K_r=-K_r$ and $A=-A$, the remaining assertions of (a) follow.
+
+Otherwise $F^P(m)$ is a vertex, an edge or a triangle, and $m$ lies in the relative interior of its normal cone. By the transitivity of $\mathcal G$ it suffices to consider one face of each kind.
+
+\emph{Vertex $e_4$.} The normal cone is spanned by the roots $e_4\pm e_i$, $i\le3$, so $m_4>|m_1|+|m_2|+|m_3|$. A vector $d\in V$ orthogonal to $m$ cannot be $\pm e_4$ or of the form $(\pm\half,\pm\half,\pm\half,\pm\half)$, so $d=\pm e_i$ with $i\le3$ and $m_i=0$. The face \eqref{eq:face} is a facet if and only if $U\cap m^\perp$ spans $m^\perp$, that is, if and only if $m$ is a multiple of $e_4$ and $\pm e_1,\pm e_2,\pm e_3\in U$ (for suitable signs). This gives the facets in (b), by the transitivity of $\mathcal G$ on $V$. The centre of the face in direction $f$ is $f+\half\sum_{d\in U}\sgn\ip{d}{f}\omega_d d$. For $d\in U$, $d\ne\pm f$, we have $\ip{d}{f}\in\{0,\pm\half\}$, so $\sgn\ip{d}{f}=2\ip{d}{f}$; hence twice the centre equals $2f+\sum_{d}\omega_d\ip{d}{2f}d=T(2f)$ if $\pm f\notin U$, and $T(2f)-\omega_{\pm f}f$ if $\pm f\in U$ (the vector $d=\pm f$ contributes $\omega_df$ instead of $2\omega_df$).
+
+\emph{Edge $[e_4,h]$.} The normal cone is spanned by $r_i=e_i+e_4$, $i\le3$, so $m=(\alpha,\beta,\gamma,\alpha+\beta+\gamma)$ with $\alpha,\beta,\gamma>0$. No vector $\pm e_i$ is orthogonal to such an $m$, and for $d=\half(s_1,s_2,s_3,1)$ we have $2\ip{d}{m}=(1+s_1)\alpha+(1+s_2)\beta+(1+s_3)\gamma$, which vanishes only for $s_1=s_2=s_3=-1$. So the only vectors of $V$ orthogonal to $m$ are $\pm\half(1,1,1,-1)$, which span the direction of the edge $[e_4,h]$ itself; hence the face \eqref{eq:face} has dimension one.
+
+\emph{Triangle $\conv(e_4,h,h')$, $h'=(\half,\half,-\half,\half)$.} The normal cone is spanned by $e_1+e_4$ and $e_2+e_4$, so $m=(\alpha,\beta,0,\alpha+\beta)$ with $\alpha,\beta>0$. The vectors of $V$ orthogonal to $m$ are $\pm e_3$ and $\pm\half(1,1,\pm1,-1)$, and they all lie in the linear span $\{(a,a,c,-a)\}$ of the triangle. So the face has dimension two.
+\end{proof}
+
+\begin{proposition}[Admissibility]\label{prop:adm}
+Let $A=A(U,\omega)$ and $T=T(U,\omega)$.
+\begin{itemize}
+\item[(a)] $A\subset\{x:\ \ip{x}{r}\le\half r^{\T}Tr\ \text{for all } r\in D_4\}$, the Voronoi cell of the lattice $TD_4$ with respect to the metric $T^{-1}$. In particular $|A|\le2\det T$.
+\item[(b)] If $A$ is a parallelohedron, then $U$ does not contain a frame, and $|A|=2\det T$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+(a) Let $r\in D_4$. Since $P$ is the Voronoi cell of $D_4$, $\max_{x\in P}\ip{x}{r}\le\half|r|^2$; and $|\ip{d}{r}|\le\ip{d}{r}^2$ for $d\in U$ because $\ip{d}{r}$ is an integer. Hence
+\[
+\max_{x\in A}\ip{x}{r}=\max_{x\in P}\ip{x}{r}+\half\sum_{d\in U}\omega_d|\ip{d}{r}|\le\half\Bigl(|r|^2+\sum_{d\in U}\omega_d\ip{d}{r}^2\Bigr)=\half r^{\T}Tr .
+\]
+The set $\{x:\ 2x^{\T}T^{-1}(Tr)\le(Tr)^{\T}T^{-1}(Tr),\ r\in D_4\}$ is the Voronoi cell of $TD_4$ for the metric $T^{-1}$, and its volume is $\covol(TD_4)=2\det T$.
+
+(b) Let $L$ be the lattice of the face-to-face tiling by translates of $A$; it is generated by the facet vectors of $A$ (Section~\ref{sec:prelim}), and $|A|=\covol(L)$. By Lemma~\ref{lem:facets4}(a), $L\supset TD_4$. Suppose that $U$ contains a frame, and let $f\in U$ belong to it. By Lemma~\ref{lem:facets4}(b), $T(2f)-\omega_ff\in L$; since $2f\in D_4$, we get $\omega_ff\in L$. But $A$ and $A+\omega_ff$ both contain $P+\half\omega_ff$, so they are distinct tiles with a common interior point, a contradiction. Hence $U$ contains no frame, and then all facet vectors listed in Lemma~\ref{lem:facets4} belong to $TD_4$. Thus $L=TD_4$ and $|A|=2\det T$.
+\end{proof}
+
+\begin{remark}\label{rem:35}
+Conversely, $A(U,\omega)$ is a parallelohedron whenever $U$ contains no frame (it then coincides with the Voronoi cell in Proposition~\ref{prop:adm}(a)); we do not need this fact. The subsets of the $12$ lines of $V$ that contain no frame form $35$ orbits under $\mathcal G$ (including the empty set), in accordance with the number $35$ in Theorem~\ref{thm:class}; of these, $17$ orbits contain an orthogonal triple, and $18$ do not: the empty set, the single line, and $16$ orbits with at least two lines. This is a finite enumeration, which we carried out by computer in two independent ways; one of the scripts (\texttt{enum2.py}) is included with the code described in Section~\ref{ss:repro}. Note that the enumeration must use the full group $\mathcal G=W(F_4)$, which acts on the $12$ lines through a group of order $576$ and permutes the three frames; under the subgroup $W(D_4)$ alone there are $45$ orbits instead of $35$.
+\end{remark}
+
+\subsection{The window}
+For a symmetric positive definite matrix $T$ we put
+\begin{equation}\label{eq:W4}
+W(T)=\bigl\{t\in\R^4:\ 2\ip{t}{z}<z^{\T}T^{-1}z\ \text{ for all } z\in D_4^*\setminus\{0\}\bigr\}.
+\end{equation}
+
+\begin{lemma}\label{lem:W4}
+Let $T$ be symmetric positive definite.
+\begin{itemize}
+\item[(a)] $W(T)$ is bounded, open, convex and origin-symmetric, $|W(T)|=(2\det T)^{-1}$, and $2W(T)=\{t:\ \ip{t}{z}<z^{\T}T^{-1}z\ \text{for all } z\in D_4^*\setminus\{0\}\}$.
+\item[(b)] If $T'$ is symmetric positive definite and $T'\le T$, then $2W(T)\subset2W(T')$.
+\item[(c)] If $T'$ is symmetric positive definite, $T'\le T$, $t\in2W(T)$ and $T't\in D_4^*$, then $t=0$.
+\item[(d)] If $T=T(U,\omega)$ and $t\in2W(T)$, then $|\ip{t}{v}|<1$ for all $v\in V$, and $(1+\omega_d)|\ip{t}{d}|<1$ for all $d\in U$; in particular $\omega_d|\ip{t}{d}|<1$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) $TW(T)=\{s:\ 2s^{\T}T^{-1}z<z^{\T}T^{-1}z\}$ is the open Voronoi cell of $D_4^*$ for the metric $T^{-1}$, of volume $\covol(D_4^*)=\half$. (b) $T'\le T$ implies $T^{-1}\le T'^{-1}$. (c) By (b), $t\in2W(T')$. If $z=T't\ne0$, the inequality for $z$ reads $\ip{t}{T't}<t^{\T}T't$, which is absurd; so $T't=0$ and $t=0$. (d) We have $T\ge I$, so $v^{\T}T^{-1}v\le|v|^2=1$; and $T\ge I+\omega_ddd^{\T}$, so $d^{\T}T^{-1}d\le d^{\T}(I+\omega_ddd^{\T})^{-1}d=(1+\omega_d)^{-1}$. Apply (a) with $z=\pm v$ and $z=\pm d$.
+\end{proof}
+
+Combining the results obtained so far, we get the following reduction.
+
+\begin{proposition}\label{prop:reduction}
+Let $A=A(U,\omega)$, $T=T(U,\omega)$ and $W=W(T)$. Suppose that $2W\cap H^*(A)=\emptyset$ (for instance, that $2W\cap H(A)=\emptyset$). Then for every bounded measurable set $B\subset\R^m$ such that $A\times B$ is spectral, $B$ is spectral. The same holds for every affine image of $A$ in place of $A$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:affine} it suffices to consider $A$ itself. If $A\times B$ is spectral, then $A$ is a parallelohedron by Theorem~\ref{thm:KLM}, hence $|A|=2\det T=|W|^{-1}$ by Proposition~\ref{prop:adm}(b) and Lemma~\ref{lem:W4}(a). By Lemma~\ref{lem:Hstar} there is a spectrum which obeys $H^*(A)\subset H(A)$. Now apply Corollary~\ref{cor:window}.
+\end{proof}
+
+We shall repeatedly use the following consequence of the definitions and of Lemma~\ref{lem:W4}(c).
+
+\begin{lemma}\label{lem:close}
+Let $A=A(U,\omega)$, $W=W(T)$ and $t\in2W\cap H(A)$.
+\begin{itemize}
+\item[(a)] If $r\in R$ and $\ft\sigma_{F_r}(t)\ne0$, then $\ip{Tt}{r}\in\Z$.
+\item[(b)] There is no symmetric positive definite $T'\le T$ such that $\ip{T't}{r}\in\Z$ for all $r$ in a set of roots generating $D_4$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) holds because $t\in X((A,F_r))$ and $\tau_{F_r}=Tr$. (b) Otherwise $T't\in D_4^*$, so $t=0$ by Lemma~\ref{lem:W4}(c); but $0\notin H(A)$.
+\end{proof}
+
+\subsection{The Fourier transform of the octahedron}
+Let
+\[
+\Phi(\alpha,\beta,\gamma)=\int_{|y_1|+|y_2|+|y_3|\le1}e^{-2\pi i(\alpha y_1+\beta y_2+\gamma y_3)}\,dy,\qquad
+\Psi(\alpha,\beta)=\int_{|y_1|+|y_2|\le1}e^{-2\pi i(\alpha y_1+\beta y_2)}\,dy .
+\]
+For a function $f$ we denote by $f[w_1,w_2]=\frac{f(w_1)-f(w_2)}{w_1-w_2}$ and $f[w_1,w_2,w_3]=\frac{f[w_1,w_2]-f[w_2,w_3]}{w_1-w_3}$ its divided differences; they are symmetric in their arguments, extend continuously to coinciding arguments when $f$ is smooth, and $f[w_1,w_2,w_3]=\half f''(\xi)$ for some $\xi$ in the convex hull of $w_1,w_2,w_3$.
+
+\begin{lemma}\label{lem:octformula}
+Let $u_1=2\pi|\alpha|$, $u_2=2\pi|\beta|$, $u_3=2\pi|\gamma|$ and $w_i=u_i^2$. With the entire functions $c(w)=\cos\sqrt w$ and $g(w)=\sqrt w\,\sin\sqrt w$,
+\[
+\Psi(\alpha,\beta)=-4\,c[w_1,w_2]=\frac{4(\cos u_2-\cos u_1)}{u_1^2-u_2^2},\qquad \Phi(\alpha,\beta,\gamma)=-8\,g[w_1,w_2,w_3].
+\]
+\end{lemma}
+
+\begin{proof}
+By continuity we may assume that $u_1,u_2,u_3$ are distinct and positive. For $\rho>0$ let $\Psi_\rho(u_1,u_2)=\int_{|y_1|+|y_2|\le\rho}\cos(u_1y_1)\cos(u_2y_2)\,dy$. Integrating first in $y_1$,
+\[
+\Psi_\rho(u_1,u_2)=\frac{4}{u_1}\int_0^\rho\cos(u_2y)\sin\bigl(u_1(\rho-y)\bigr)\,dy=\frac{4(\cos\rho u_2-\cos\rho u_1)}{u_1^2-u_2^2},
+\]
+which for $\rho=1$ is the formula for $\Psi$. Slicing the octahedron by the planes $y_3=\pm(1-\rho)$ we get
+\[
+\Phi=2\int_0^1\cos\bigl(u_3(1-\rho)\bigr)\Psi_\rho(u_1,u_2)\,d\rho=\frac{8}{u_1^2-u_2^2}\bigl(I(u_2)-I(u_1)\bigr),
+\]
+where
+\[
+I(u)=\int_0^1\cos\bigl(u_3(1-\rho)\bigr)\cos(\rho u)\,d\rho=\frac{u\sin u-u_3\sin u_3}{u^2-u_3^2}=g[u^2,w_3].
+\]
+Hence $\Phi=8\,\dfrac{g[w_2,w_3]-g[w_1,w_3]}{w_1-w_2}=-8\,g[w_1,w_2,w_3]$.
+\end{proof}
+
+\begin{lemma}[Positivity for the octahedron]\label{lem:oct}
+\begin{itemize}
+\item[(a)] If $|\alpha|+|\beta|\le1$, then $\Psi(\alpha,\beta)\ge0$.
+\item[(b)] If $|\alpha|+|\beta|\le1$, $|\alpha|+|\gamma|\le1$ and $|\beta|+|\gamma|\le1$, then $\Phi(\alpha,\beta,\gamma)>0$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) By continuity we may assume $u_1>u_2\ge0$. Then $\cos u_2-\cos u_1=2\sin\frac{u_1+u_2}{2}\sin\frac{u_1-u_2}{2}\ge0$, since $0<\frac{u_1-u_2}{2}\le\frac{u_1+u_2}{2}\le\pi$.
+
+(b) By symmetry we may assume $u_1\ge u_2\ge u_3\ge0$; the hypothesis then reads $u_1+u_2\le2\pi$. We have to show that $g[w_1,w_2,w_3]<0$.
+
+\emph{Step 1: $g''<0$ on $[0,\pi^2]$.} With $s=\sqrt w$ one computes
+\[
+g''(w)=\frac{s\cos s-\sin s-s^2\sin s}{4s^3}\qquad(w>0),\qquad g''(0)=-\tfrac13 .
+\]
+For $0<s\le\pi$ we have $s\cos s-\sin s<0$ (this function vanishes at $0$ and has derivative $-s\sin s\le0$, negative on $(0,\pi)$) and $s^2\sin s\ge0$.
+
+\emph{Step 2: the case $u_1\le\pi$.} Then $w_1,w_2,w_3\in[0,\pi^2]$ and $g[w_1,w_2,w_3]=\half g''(\xi)<0$ by Step~1.
+
+\emph{Step 3: the case $u_1>\pi$.} Write $u_1=\pi+v$ with $0<v\le\pi$; then $u_3\le u_2\le\pi-v<\pi$. Consider the function
+\[
+m(u)=\frac{u\sin u}{\pi^2-u^2}=-g[u^2,\pi^2]\qquad(u\ge0,\ u\ne\pi),
+\]
+where we used $g(\pi^2)=0$. Since $\frac{\partial}{\partial w}g[w,\pi^2]=g[w,w,\pi^2]<0$ for $w\in[0,\pi^2)$ by Step~1, $m$ is increasing on $[0,\pi)$. Moreover
+\[
+m(\pi+v)=\frac{(\pi+v)\sin v}{v(2\pi+v)}\ \ge\ \frac{(\pi-v)\sin v}{v(2\pi-v)}=m(\pi-v),
+\]
+because $(\pi+v)(2\pi-v)-(\pi-v)(2\pi+v)=2\pi v>0$ and $\sin v\ge0$. Hence
+\begin{equation}\label{eq:m}
+g[w_1,\pi^2]=-m(u_1)\le-m(\pi-v)\le-m(u_2)=g[w_2,\pi^2].
+\end{equation}
+Now $g[w_2,w_1]$ is a convex combination of $g[w_2,\pi^2]$ and $g[\pi^2,w_1]$, namely
+\[
+g[w_2,w_1]=\frac{(\pi^2-w_2)\,g[w_2,\pi^2]+(w_1-\pi^2)\,g[\pi^2,w_1]}{w_1-w_2},
+\]
+so \eqref{eq:m} gives $g[w_2,w_1]\le g[w_2,\pi^2]$. On the other hand, by Step~1,
+\[
+g[w_3,w_2]-g[w_2,\pi^2]=(w_3-\pi^2)\,g[w_3,w_2,\pi^2]>0 .
+\]
+Therefore $g[w_1,w_2]<g[w_2,w_3]$, and since $w_1>w_3$ this means $g[w_1,w_2,w_3]<0$.
+\end{proof}
+
+\begin{remark}
+We have $\Phi(\half,\half,\half)=-4g''(\pi^2)=\pi^{-2}\approx0.1013$, and numerically this is the minimum of $\Phi$ over the closed region in Lemma~\ref{lem:oct}(b). In Step~3 the comparison of $m(\pi+v)$ and $m(\pi-v)$ degenerates to an equality at $v=\pi$ (that is, at $(\alpha,\beta,\gamma)=(1,0,0)$); the strict inequality in the conclusion comes from the strict concavity of $g$ on $[0,\pi^2]$.
+\end{remark}
+
+\begin{corollary}\label{cor:oct}
+Let $A=A(U,\omega)$, $W=W(T)$ and $t\in2W$. Then for every root $r$,
+\[
+\ft\sigma_{\Oct_r}(t)=2^{-3/2}\,\Phi\bigl(\ip{t}{a_1},\ip{t}{a_2},\ip{t}{a_3}\bigr)>0 ,
+\]
+where $a_1,a_2,a_3$ are as in \eqref{eq:oct}. In particular, if $U_r=\emptyset$ then $\ft\sigma_{F_r}(t)\neq0$.
+\end{corollary}
+
+\begin{proof}
+The map $y\mapsto y_1a_1+y_2a_2+y_3a_3$ sends $\{|y_1|+|y_2|+|y_3|\le1\}$ onto $\Oct_r$ and multiplies volumes by $|a_1||a_2||a_3|=2^{-3/2}$; this gives the formula. For $i\ne j$ we have $|\ip{t}{a_i}|+|\ip{t}{a_j}|=\max_\pm|\ip{t}{a_i\pm a_j}|<1$ by \eqref{eq:oct} and Lemma~\ref{lem:W4}(d), so Lemma~\ref{lem:oct}(b) applies. If $U_r=\emptyset$ then $F_r=\half Tr+\Oct_r$.
+\end{proof}
+
+\subsection{The \texorpdfstring{$24$}{24}-cell and the \texorpdfstring{$24$}{24}-cell plus a segment}
+
+\begin{theorem}\label{thm:24cell}
+Let $A$ be an affine image of the regular $24$-cell $P=\Vor(D_4)$ and let $B\subset\R^m$ be a bounded measurable set. If $A\times B$ is spectral, then $B$ is spectral.
+\end{theorem}
+
+\begin{proof}
+Here $U=\emptyset$, $T=I$, and $W=W(I)$ is the open Voronoi cell of $D_4^*$, with $|W|=\half=|P|^{-1}$. By Proposition~\ref{prop:reduction} it suffices to show that $2W\cap H(P)=\emptyset$. Let $t\in2W\cap H(P)$. By Corollary~\ref{cor:oct} and Lemma~\ref{lem:close}(a), $\ip{t}{r}\in\Z$ for all $r\in R$, which contradicts Lemma~\ref{lem:close}(b) (with $T'=T=I$).
+\end{proof}
+
+Note that only chains of length one are used in this proof; since the facets of $P$ are centrally symmetric, the relevant part of Lemma~\ref{lem:H} is here the direct analogue of \cite[Lemma~6.4]{GL20}.
+
+\begin{theorem}\label{thm:segment}
+Let $d\in V$, $\omega_d>0$, and let $A$ be an affine image of $P+\omega_d[-\half d,\half d]$. If $A\times B$ is spectral, then $B$ is spectral.
+\end{theorem}
+
+\begin{proof}
+Here $U=\{d\}$ and $T=I+\omega_ddd^{\T}$. Let $R_d$ be the set of the $12$ roots $r$ with $\ip{r}{d}=\pm1$. For $r\in R_d$ we have $U_r=\emptyset$. The set $R_d$ generates $D_4$: by transitivity of $\mathcal G$ on $V$ we may take $d=e_1$, and the roots $e_1+e_2,e_1-e_2,e_1+e_3,e_1+e_4$ have determinant $\pm2$. Let $t\in2W\cap H(A)$. By Corollary~\ref{cor:oct} and Lemma~\ref{lem:close}(a), $\ip{Tt}{r}\in\Z$ for all $r\in R_d$, contradicting Lemma~\ref{lem:close}(b). Hence $2W\cap H(A)=\emptyset$, and Proposition~\ref{prop:reduction} applies.
+\end{proof}
+
+\subsection{Three non-vanishing lemmas}
+The following lemma holds for arbitrary centrally symmetric convex bodies.
+
+\begin{lemma}[Slab lemma]\label{lem:slab}
+Let $K\subset\R^d$ be a compact convex set of dimension $k\ge1$ which is centrally symmetric with respect to a point $c$, and let $t\in\R^d$ be such that
+\[
+\max_{x\in K}|\ip{t}{x-c}|<\half .
+\]
+Then $\ft\sigma_K(t)\ne0$.
+\end{lemma}
+
+\begin{proof}
+We may assume $c=0$. By \eqref{eq:restrict} we may also assume that $k=d$ (replace $t$ by its projection to $\lin(K)$) and that $t\ne0$ (otherwise $\ft\sigma_K(t)=|K|$). Let $\theta=t/|t|$, and for $h\in\R$ let $S(h)$ be the $(k-1)$-dimensional volume of $K\cap\{x:\ip{x}{\theta}=h\}$. The function $S$ is even, and by Brunn's theorem \cite{Sch14} $S^{1/(k-1)}$ is concave on its support (for $k=1$, $S$ is the indicator function of an interval); hence $S$ is non-increasing on $[0,\infty)$. Let $\tilde S(s)=S(s/|t|)$ and $m=\max_{x\in K}|\ip{t}{x}|<\half$; then $\tilde S$ vanishes outside $[-m,m]$, is positive on $(-m,m)$, and
+\[
+\ft\sigma_K(t)=\int_\R S(h)e^{-2\pi i|t|h}\,dh=\frac{2}{|t|}\int_0^m\tilde S(s)\cos(2\pi s)\,ds .
+\]
+If $m\le\frac14$ the integrand is non-negative and positive near $0$. If $\frac14<m<\half$, then $\tilde S(\frac14)>0$ and, by monotonicity,
+\[
+\int_0^{1/4}\tilde S(s)\cos(2\pi s)\,ds\ \ge\ \frac{\tilde S(\frac14)}{2\pi}\ >\ \tilde S(\tfrac14)\int_{1/4}^{m}|\cos(2\pi s)|\,ds\ \ge\ \Bigl|\int_{1/4}^{m}\tilde S(s)\cos(2\pi s)\,ds\Bigr| .
+\]
+In both cases the integral is positive.
+\end{proof}
+
+In the next two lemmas $A=A(U,\omega)$, $T=T(U,\omega)$, $W=W(T)$, $r$ is a root, and $a_1,a_2,a_3$ are as in \eqref{eq:oct}. Recall that $F_r=\half Tr+K_r$ with $K_r=\Oct_r+Z(U_r)$.
+
+\begin{lemma}[Shadow lemma]\label{lem:shadow}
+Suppose that $U_r=\{d\}$ consists of a single vector. If $t\in2W$ and $t\perp d$, then $\ft\sigma_{F_r}(t)\ne0$.
+\end{lemma}
+
+\begin{proof}
+Relabelling the $a_i$ and changing their signs we may assume that $d=a_2-a_3$. Let $\pi$ be the orthogonal projection of $r^\perp$ onto $r^\perp\cap d^\perp$. Since $t\perp d$, the function $e^{-2\pi i\ip{t}{x}}$ is constant on the fibres of $\pi$, and the fibre of $K_r=\Oct_r+\omega_d[-\half d,\half d]$ over a point $y\in\pi(\Oct_r)$ is a segment whose length is the length of the fibre of $\Oct_r$ plus $\omega_d$ (recall $|d|=1$). Hence
+\[
+\ft\sigma_{K_r}(t)=\ft\sigma_{\Oct_r}(t)+\omega_d\,\ft\sigma_{\pi(\Oct_r)}(t).
+\]
+The first term is positive by Corollary~\ref{cor:oct}. Since $\pi(a_2)=\pi(a_3)=b:=\half(a_2+a_3)$, we have $\pi(\Oct_r)=\conv(\pm a_1,\pm b)$, a rhombus with $a_1\perp b$, and $\ft\sigma_{\pi(\Oct_r)}(t)=|a_1||b|\,\Psi(\ip{t}{a_1},\ip{t}{b})$. As $t\perp d$ we have $\ip{t}{b}=\ip{t}{a_2}$, so $|\ip{t}{a_1}|+|\ip{t}{b}|=\max_\pm|\ip{t}{a_1\pm a_2}|<1$, and the second term is non-negative by Lemma~\ref{lem:oct}(a).
+\end{proof}
+
+\begin{lemma}[Rectangular sections]\label{lem:rect}
+Suppose that $\rho$ is a root orthogonal to $r$ such that $U_r\subset\rho^\perp$. If $t\in2W$ and $t\perp\rho$, then $\ft\sigma_{F_r}(t)\ne0$.
+\end{lemma}
+
+\begin{proof}
+We may assume that $\rho=2a_1$. Let $d_\pm=a_2\pm a_3$; these are orthogonal unit vectors spanning the two lines of $V$ in $r^\perp\cap\rho^\perp$, so $U_r\subset\{\pm d_+,\pm d_-\}$. Put $\omega_\pm=\omega_{d_\pm}$ if $\pm d_\pm\in U$ (for some sign), and $\omega_\pm=0$ otherwise. For $|\lambda|\le1$ the section of $\Oct_r$ by the plane $\lambda a_1+\spn(d_+,d_-)$ is the square $\{\lambda a_1+s_+d_++s_-d_-:\ |s_\pm|\le\half(1-|\lambda|)\}$, so the corresponding section of $K_r$ is the rectangle with $|s_\pm|\le\half(1-|\lambda|+\omega_\pm)$. Since $\ip{t}{a_1}=0$ and $|a_1|=2^{-1/2}$, we obtain
+\[
+\ft\sigma_{K_r}(t)=\sqrt2\int_0^1\ \prod_{\pm}\ \frac{\sin\bigl(\pi\ip{t}{d_\pm}(1-\lambda+\omega_\pm)\bigr)}{\pi\ip{t}{d_\pm}}\ d\lambda
+\]
+(a factor being interpreted as $1-\lambda+\omega_\pm$ if $\ip{t}{d_\pm}=0$). By Lemma~\ref{lem:W4}(d), $|\ip{t}{d_\pm}|(1+\omega_\pm)<1$, so the argument of each sine has absolute value less than $\pi$, and both factors are positive for $0\le\lambda<1$.
+\end{proof}
+
+\subsection{The case of an orthogonal triple}
+
+\begin{theorem}\label{thm:triple}
+Let $A$ be an affine image of $A(U,\omega)$ where $U$ contains an orthogonal triple. If $A\times B$ is spectral, then $B$ is spectral.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:affine} we may assume $A=A(U,\omega)$. Since $A\times B$ is spectral, $A$ is a parallelohedron (Theorem~\ref{thm:KLM}), so $U$ contains no frame by Proposition~\ref{prop:adm}(b). Applying an element of $\mathcal G$ (and changing signs of the vectors of $U$) we may assume that $e_1,e_2,e_3\in U$ and $\pm e_4\notin U$; we write $\omega_i=\omega_{e_i}$. We show that $2W\cap H(A)=\emptyset$; the theorem then follows from Proposition~\ref{prop:reduction}. Let $t\in2W\cap H(A)$. By Lemma~\ref{lem:W4}(d),
+\begin{equation}\label{eq:xi}
+|\omega_it_i|<1\qquad(i=1,2,3).
+\end{equation}
+
+\emph{Step 1.} By Lemma~\ref{lem:facets4}(b), the face $F$ of $A$ in direction $e_4$ is a facet, a translate of the box with edge vectors $\omega_ie_i$, with facet vector $T(2e_4)$. By \eqref{eq:sinc} and \eqref{eq:xi}, $|\ft\sigma_F(t)|=|F|\prod_i|\sinc(\omega_it_i)|\ne0$. Since $t\in X((A,F))$, we get
+\begin{equation}\label{eq:box}
+\ip{Tt}{2e_4}\in\Z .
+\end{equation}
+
+\emph{Step 2.} Fix $i\in\{1,2,3\}$, let $\{i,j,k\}=\{1,2,3\}$, $r=e_i+e_4$ and $r'=e_i-e_4$. In \eqref{eq:oct} we may take $a_1=\half r'$ and $a_2\pm a_3=e_j,e_k$. The vectors of $V$ orthogonal to both $r$ and $r'$ are $\pm e_j,\pm e_k$, so $U_r\cap r'^{\perp}=\{e_j,e_k\}$. Therefore the face $G_0$ of $K_r$ in direction $r'$ is the rectangle
+\[
+G_0=a_1+\half\sum_{d\in U_r}\sgn\ip{d}{r'}\omega_d\,d+\omega_j\bigl[-\half e_j,\half e_j\bigr]+\omega_k\bigl[-\half e_k,\half e_k\bigr],
+\]
+and $-G_0=G_0-\tau$ with $\tau=2a_1+\sum_{d\in U_r}\ip{d}{r'}\omega_d\,d=T_rr'$, by \eqref{eq:vr}. Thus, with $G=\half Tr+G_0$, $(A,F_r,G)$ is a chain with vectors $Tr$ and $T_rr'$, and $\ft\sigma_G(t)\ne0$ by \eqref{eq:sinc} and \eqref{eq:xi}. Since $t\in X((A,F_r,G))$,
+\begin{equation}\label{eq:alt}
+\ip{t}{Tr}\in\Z\qquad\text{or}\qquad\ip{t}{T_rr'}\in\Z .
+\end{equation}
+We claim that
+\begin{equation}\label{eq:id}
+Tr-T_rr'=T(2e_4)+\omega_ie_i .
+\end{equation}
+Indeed, $Tr-Tr'=T(2e_4)$ and $Tr'-T_rr'=\sum_{d\in U\setminus U_r}\omega_d\ip{d}{r'}d$. A vector $d\in U\setminus U_r$ is either $e_i$, which contributes $\omega_ie_i$, or of the form $\half(s_1,s_2,s_3,s_4)$ with $s_i=s_4$ (because $\ip{d}{r}\ne0$), in which case $\ip{d}{r'}=0$.
+
+\emph{Step 3.} Let $J$ be the set of those $i\in\{1,2,3\}$ for which $\ip{t}{T(e_i+e_4)}\notin\Z$, and let $T'=T-\sum_{i\in J}\omega_ie_ie_i^{\T}$; then $T'$ is symmetric positive definite and $T'\le T$. For $i\in J$, \eqref{eq:alt}, \eqref{eq:id} and \eqref{eq:box} give $\ip{Tt}{e_i+e_4}-\omega_it_i\in\Z$. Hence for all $i\in\{1,2,3\}$, with $\epsilon_i=1$ if $i\in J$ and $\epsilon_i=0$ otherwise,
+\[
+\ip{T't}{e_i+e_4}=\ip{Tt}{e_i+e_4}-\epsilon_i\,\omega_it_i\in\Z,\qquad \ip{T't}{2e_4}=\ip{Tt}{2e_4}\in\Z .
+\]
+The vectors $e_1+e_4,e_2+e_4,e_3+e_4,2e_4$ belong to $D_4$ and have determinant $2=\covol(D_4)$, so they generate $D_4$. So $T't\in D_4^*$, and Lemma~\ref{lem:W4}(c) gives $t=0$, contradicting $0\notin H(A)$.
+\end{proof}
+
+\subsection{Two segments}
+The types with $|U|=2$ are among the sixteen types treated in Section~\ref{sec:computer} (and they are also covered by Corollary~\ref{cor:seven} below), but they can be handled by the lemmas of this section, without Lemma~\ref{lem:Hstar} and without computer assistance. Up to the action of $\mathcal G$ there are two such types: the two lines are orthogonal or not (Remark~\ref{rem:35}).
+
+\begin{theorem}\label{thm:two-orth}
+Let $A$ be an affine image of $A(U,\omega)$ with $U=\{e_1,e_2\}$. If $A\times B$ is spectral, then $B$ is spectral.
+\end{theorem}
+
+\begin{proof}
+Here $T=\mathrm{diag}(1+\omega_1,1+\omega_2,1,1)$. Let $t\in2W\cap H(A)$ and $s=Tt$; we derive a contradiction. By Lemma~\ref{lem:W4}(d), $|s_1|,|s_2|<1$ and $|\omega_it_i|<1$.
+
+\emph{Step 1.} For $r=e_1\pm e_2$ we have $U_r=\emptyset$, so $s_1\pm s_2\in\Z$ by Corollary~\ref{cor:oct} and Lemma~\ref{lem:close}(a). As $|s_1|,|s_2|<1$, either $s_1=s_2=0$ or $|s_1|=|s_2|=\half$.
+
+\emph{Step 2: $s_1=s_2=0$.} Then $t=(0,0,t_3,t_4)\neq0$. By the symmetry exchanging $e_3$ and $e_4$ we may assume $t_3\ne0$. Let $r=e_1+e_3$. Then $U_r=\{e_2\}$ and $t\perp e_2$, so $\ft\sigma_{F_r}(t)\ne0$ by Lemma~\ref{lem:shadow}, and $\ip{Tt}{r}=s_1+t_3=t_3\in\Z$ by Lemma~\ref{lem:close}(a). This contradicts $0<|t_3|<1$.
+
+\emph{Step 3: $|s_1|=|s_2|=\half$.} Then $|t_i|=\frac{1}{2(1+\omega_i)}$ for $i=1,2$. Let $z=\half(\varepsilon_1,\varepsilon_2,\varepsilon_3,\varepsilon_4)\in V$ with $\varepsilon_i=\sgn t_i$ for $i=1,2$ and $\varepsilon_3,\varepsilon_4$ arbitrary signs. Then $z^{\T}T^{-1}z=\frac14\bigl(\frac1{1+\omega_1}+\frac1{1+\omega_2}\bigr)+\half$ and $\ip{t}{z}=\frac14\bigl(\frac1{1+\omega_1}+\frac1{1+\omega_2}\bigr)+\half(\varepsilon_3t_3+\varepsilon_4t_4)$, so the inequality $\ip{t}{z}<z^{\T}T^{-1}z$ gives
+\begin{equation}\label{eq:t34}
+|t_3|+|t_4|<1 .
+\end{equation}
+Next let $r=e_3+e_4$, $r'=e_3-e_4$. Then $U_r=\{e_1,e_2\}\subset r'^\perp$, and as in Step~2 of the proof of Theorem~\ref{thm:triple} the face $G$ of $F_r$ in direction $r'$ is a rectangle with edge vectors $\omega_1e_1$, $\omega_2e_2$, and $(A,F_r,G)$ is a chain with vectors $Tr=r$ and $T_rr'=r'$. Since $\ft\sigma_G(t)\ne0$, we get $t_3+t_4\in\Z$ or $t_3-t_4\in\Z$, hence $t_3=-t_4$ or $t_3=t_4$ by \eqref{eq:t34}. By the symmetry $e_4\mapsto-e_4$ we may assume $t_3=t_4=:c$.
+
+If $c\ne0$, let $r=e_3+e_4$ and $\rho=e_3-e_4$. Then $U_r\subset\rho^\perp$ and $t\perp\rho$, so $\ft\sigma_{F_r}(t)\ne0$ by Lemma~\ref{lem:rect}; and $\ip{Tt}{r}=2c$ with $0<|2c|<1$ by \eqref{eq:t34}, contradicting Lemma~\ref{lem:close}(a).
+
+If $c=0$, let $r=e_1+e_3$. Then $\ip{Tt}{r}=s_1=\pm\half\notin\Z$. We have $K_r=\Oct_r+\omega_2[-\half e_2,\half e_2]$, and the vertices of $\Oct_r$ are $\pm\half(e_1-e_3)$, $\pm\half(e_2+e_4)$, $\pm\half(e_2-e_4)$. As $t=(t_1,t_2,0,0)$,
+\[
+\max_{x\in K_r}|\ip{t}{x}|=\max\bigl(\half|t_1|,\half|t_2|\bigr)+\half\omega_2|t_2|=\max\Bigl(\frac{1}{4(1+\omega_1)}+\frac{\omega_2}{4(1+\omega_2)},\ \frac14\Bigr)<\half .
+\]
+By Lemma~\ref{lem:slab}, $\ft\sigma_{F_r}(t)\ne0$, again contradicting Lemma~\ref{lem:close}(a).
+\end{proof}
+
+\begin{theorem}\label{thm:two-nonorth}
+Let $A$ be an affine image of $A(U,\omega)$ with $U=\{e_1,h\}$, $h=(\half,\half,\half,\half)$. If $A\times B$ is spectral, then $B$ is spectral.
+\end{theorem}
+
+\begin{proof}
+Let $t\in2W\cap H(A)$.
+
+\emph{Step 1.} For $j=2,3,4$ and $r=e_1+e_j$ we have $U_r=\emptyset$, hence $\ip{Tt}{e_1+e_j}\in\Z$. Since $\ip{Tt}{e_1+e_j}=(1+\omega_{e_1})t_1+\omega_h\ip{t}{h}+t_j$, the differences $t_j-t_k$ ($j,k\in\{2,3,4\}$) are integers.
+
+\emph{Step 2.} Adding the inequalities $\ip{t}{z}<z^{\T}T^{-1}z\le1$ for $z=\half(1,1,-1,1)$ and $z=\half(-1,1,-1,-1)$ gives $t_2-t_3<2$; similarly $|t_j-t_k|<2$ for all $j,k\in\{2,3,4\}$. So the three differences belong to $\{0,\pm1\}$, and since $(t_2-t_3)+(t_3-t_4)=t_2-t_4$, at least one of them vanishes. By the symmetry permuting the coordinates $2,3,4$ we may assume $t_2=t_3$.
+
+\emph{Step 3.} Let $r=e_2+e_3$ and $\rho=e_2-e_3$. Then $U_r=\{e_1\}\subset\rho^\perp$ and $t\perp\rho$, so $\ft\sigma_{F_r}(t)\ne0$ by Lemma~\ref{lem:rect} and $\ip{Tt}{e_2+e_3}\in\Z$.
+
+\emph{Step 4.} The roots $e_1+e_2,e_1+e_3,e_1+e_4,e_2+e_3$ have determinant $\pm2$ and hence generate $D_4$. This contradicts Lemma~\ref{lem:close}(b).
+\end{proof}
+
+\subsection{Facets with at most one segment}
+We now use Lemma~\ref{lem:Hstar}.
+
+\begin{proposition}\label{prop:one}
+Let $A=A(U,\omega)$, $W=W(T)$, and let $r$ be a root with $|U_r|\le1$. If $t\in2W\cap H^*(A)$, then $\ip{Tt}{r}\in\Z$.
+\end{proposition}
+
+\begin{proof}
+If $U_r=\emptyset$ this follows from Corollary~\ref{cor:oct} and Lemma~\ref{lem:close}(a). Let $U_r=\{d\}$; as before we may assume $d=a_2-a_3$. Suppose that $\ip{Tt}{r}\notin\Z$. For $\varepsilon=\pm1$ let $m_\varepsilon=\varepsilon a_1+a_2-a_3$. The linear function $\ip{m_\varepsilon}{\cdot}$ attains its maximum over $\Oct_r$ exactly at the vertices $\varepsilon a_1,a_2,-a_3$, and $\ip{m_\varepsilon}{d}>0$; hence the face of $K_r=\Oct_r+\omega_d[-\half d,\half d]$ in direction $m_\varepsilon$ is the triangle
+\[
+\Delta_\varepsilon=\half\omega_d d+\conv(\varepsilon a_1,a_2,-a_3).
+\]
+Thus $G_\varepsilon=\half Tr+\Delta_\varepsilon$ is a $2$-face of $F_r$, we have $(F_r,G_\varepsilon)\in\mathcal T_2(A)$, and $(F_r,G_\varepsilon,e)\in\mathcal T_3(A)$ for each of the three edges $e$ of $G_\varepsilon$, with $c_{F_r}=\half Tr$. The edge vectors of $\Delta_\varepsilon$ belong to $V$, so $\ip{t}{e}\notin\Z\setminus\{0\}$ by Lemma~\ref{lem:W4}(d). Since $t\in X^*(F_r,G_\varepsilon,e)$ and $\ip{t}{\tau_{F_r}}=\ip{Tt}{r}\notin\Z$, we conclude that $\ip{t}{2(c_e-c_{F_r})}\in\Z+\half$ for all these edges. For the edges $[a_2,-a_3]$ and $[a_1,a_2]$ of $\Delta_{+}$ and the edge $[-a_1,-a_3]$ of $\Delta_-$ this reads, with $p=\ip{t}{d}$,
+\[
+(1+\omega_d)p\in\Z+\half,\qquad \ip{t}{a_1+a_2}+\omega_d p\in\Z+\half,\qquad -\ip{t}{a_1+a_3}+\omega_d p\in\Z+\half .
+\]
+Adding the last two relations gives $(1+2\omega_d)p\in\Z$. On the other hand $|(1+\omega_d)p|<1$ by Lemma~\ref{lem:W4}(d), so $|p|=\frac{1}{2(1+\omega_d)}$ and $|(1+2\omega_d)p|=\frac{1+2\omega_d}{2+2\omega_d}\in(\half,1)$, a contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:seven}
+Let $A=A(U,\omega)$ and suppose that the roots $r$ with $|U_r|\le1$ generate $D_4$. Then $2W\cap H^*(A)=\emptyset$, and Problem~\ref{prob:klm} has a positive answer for all affine images of $A$.
+\end{corollary}
+
+\begin{proof}
+Combine Proposition~\ref{prop:one}, Lemma~\ref{lem:close}(b) and Proposition~\ref{prop:reduction}.
+\end{proof}
+
+\begin{remark}\label{rem:seven}
+For $U=\emptyset$ Proposition~\ref{prop:one} can also be proved by means of Lemma~\ref{lem:Hstar} alone, without the positivity Lemma~\ref{lem:oct}: the triangular faces of $\Oct_r$ give the six conditions $\ip{t}{a_i\pm a_j}\in\Z+\half$, which are incompatible for $t\in2W$ (they force exactly one of $\ip{t}{a_i},\ip{t}{a_j}$ to vanish for each pair $i\neq j$). A direct computation shows that the hypothesis of Corollary~\ref{cor:seven} holds for exactly seven of the sixteen types with $|U|\ge2$ and no orthogonal triple (cf.\ Table~\ref{tab:types}): the two types with $|U|=2$ and the types Nos.~3, 4, 5, 8 and 9.
+\end{remark}
+
+\section{The computer-assisted part}\label{sec:computer}
+
+\subsection{Statement}
+We number the lines of $V$ by representatives $d_0,\dots,d_{11}$ as follows: $d_0,\dots,d_3=e_1,\dots,e_4$, and $d_4,\dots,d_{11}=\half(1,s_2,s_3,s_4)$ where $(s_2,s_3,s_4)$ runs through
+\[
+{+}{+}{+},\ {+}{+}{-},\ {+}{-}{+},\ {+}{-}{-},\ {-}{+}{+},\ {-}{+}{-},\ {-}{-}{+},\ {-}{-}{-}
+\]
+in this order. The frames are $\{d_0,d_1,d_2,d_3\}$, $\{d_4,d_7,d_9,d_{10}\}$ and $\{d_5,d_6,d_8,d_{11}\}$. By Remark~\ref{rem:35}, every set $U$ of at least two lines which contains no orthogonal triple is equivalent under $\mathcal G$ to exactly one of the sixteen sets in Table~\ref{tab:types}.
+
+\begin{table}[ht]
+\caption{The sixteen types $U=\{d_i: i\in\text{index set}\}$ with $|U|\ge2$ and without orthogonal triple.}\label{tab:types}
+\begin{tabular}{rl@{\qquad}rl@{\qquad}rl@{\qquad}rl}
+No. & indices & No. & indices & No. & indices & No. & indices\\ \hline
+1 & $0,1$ & 5 & $0,4,11$ & 9 & $0,1,4,9$ & 13 & $0,1,4,5,6,7$\\
+2 & $0,4$ & 6 & $0,1,4,5$ & 10 & $0,1,4,5,6$ & 14 & $0,1,4,5,6,9$\\
+3 & $0,1,4$ & 7 & $0,1,4,7$ & 11 & $0,1,4,5,8$ & 15 & $0,1,4,5,8,10$\\
+4 & $0,4,5$ & 8 & $0,1,4,8$ & 12 & $0,1,4,7,8$ & 16 & $0,1,4,7,8,11$
+\end{tabular}
+\end{table}
+
+\begin{theorem}[computer-assisted]\label{thm:computer}
+Let $U$ be one of the sixteen sets of Table~\ref{tab:types}, let $\omega\in(0,\infty)^U$ be arbitrary, and let $A=A(U,\omega)$, $W=W(T(U,\omega))$. Then $2W\cap H^*(A)=\emptyset$.
+\end{theorem}
+
+The rest of this section explains the proof: a reduction to a finite case analysis which is uniform in $\omega$ (Sections~\ref{ss:lin}--\ref{ss:tree}), the exact certificates which close all cases (Section~\ref{ss:cert}), and the programs which produce and check them (Sections~\ref{ss:prog}--\ref{ss:repro}).
+
+\subsection{Linearisation}\label{ss:lin}
+Fix $U$ and $\omega$, write $U=\{\delta_1,\dots,\delta_\kappa\}$, $\kappa=|U|$, and $\omega_k=\omega_{\delta_k}$. To $t\in\R^4$ we associate the vector
+\[
+u=u_\omega(t)=(t,x)\in\R^{4+\kappa},\qquad x_k=\omega_k\ip{t}{\delta_k}\quad(1\le k\le\kappa).
+\]
+A point of the form $q=p+\sum_kc_k\omega_k\delta_k$ with $p\in\R^4$, $c\in\R^\kappa$ determines the linear form $\ell_q(u)=\ip{t}{p}+\sum_kc_kx_k$ on $\R^{4+\kappa}$, and $\ell_q(u_\omega(t))=\ip{t}{q}$. By \eqref{eq:face}, the vertices of all faces of $A$, and hence their centres and edge vectors, are of this form with rational $p$ and $c$ \emph{which do not depend on $\omega$}; for instance $Tr=r+\sum_k\ip{\delta_k}{r}\omega_k\delta_k$ gives the form
+\[
+\rho_r(u)=\ip{t}{r}+\sum_k\ip{\delta_k}{r}x_k,\qquad \rho_r(u_\omega(t))=\ip{Tt}{r},
+\]
+and $(Tt)_i$ is given by the form $s_i(u)=t_i+\sum_kx_k(\delta_k)_i$. In this way all the conditions below become conditions on $u$ with rational coefficients independent of $\omega$, and all $\omega>0$ are treated simultaneously.
+
+\emph{The domain.} Let $\mathcal D\subset\R^{4+\kappa}$ be the set of all $u=(t,x)$ such that
+\begin{itemize}
+\item[(D1)] $\ip{t}{v}<1$ for all $v\in V$;
+\item[(D2)] $\epsilon\ip{t}{\delta_k}+\epsilon'x_k<1$ for all $k$ and all signs $\epsilon,\epsilon'\in\{\pm1\}$;
+\item[(D3)] for each $k$, the numbers $\ip{t}{\delta_k}$ and $x_k$ are both positive, both negative, or both zero.
+\end{itemize}
+By Lemma~\ref{lem:W4}(d), $u_\omega(t)\in\mathcal D$ for every $t\in2W$ (note that $|\ip{t}{\delta_k}|+|x_k|=(1+\omega_k)|\ip{t}{\delta_k}|$). On $\mathcal D$ we have $|t_i|<1$ and $|x_k|<1$, so every linear form $f$ satisfies $|f(u)|<\|f\|_1$, the sum of the absolute values of its coefficients.
+
+\emph{The facet forms.} For a root $r$ we define a finite set $\mathcal F_r$ of pairs $(f,o)$, where $f$ is a linear form on $\R^{4+\kappa}$ (taken up to sign) and $o\in\{0,\half\}$, as follows. Consider the $2$-faces $G_0$ of $K_r=\Oct_r+Z(U_r)$.
+\begin{itemize}
+\item[(Rect)] If $G_0$ is centrally symmetric (equivalently, the opposite face $-G_0$ is a translate of $G_0$), we put $(\ell_q,0)\in\mathcal F_r$, where $q=2c_{G_0}$ is the vector with $-G_0=G_0-q$. For the sixteen types under consideration every such face is a parallelogram $a+\omega_k[-\half \delta_k,\half \delta_k]+\omega_l[-\half \delta_l,\half \delta_l]+\mathrm{const}$ with $a$ a vertex of $\Oct_r$ (this is verified by the checker).
+\item[(E)] If $G_0$ is not centrally symmetric, then for every edge $e$ of $G_0$ such that no other edge of $G_0$ is parallel to $e$ we put $(\ell_q,\half)\in\mathcal F_r$, where $q=2c_e$ is twice the midpoint of $e$.
+\end{itemize}
+Recall that $c_{F_r}=\half Tr$, so that the midpoints above are the vectors $c_e-c_{F_r}$ for the corresponding edges of $F_r$.
+
+\begin{lemma}\label{lem:red}
+Let $t\in2W\cap H^*(A)$ and $u=u_\omega(t)$. Then $u\in\mathcal D$, and:
+\begin{itemize}
+\item[(C)] for every root $r$: either $\rho_r(u)\in\Z$, or $f(u)\in\Z+o$ for all $(f,o)\in\mathcal F_r$;
+\item[(N1)] $t\ne0$;
+\item[(N2)] there are no $z_0\in D_4^*$ and $\lambda\ge1$ with $(s_1(u),\dots,s_4(u))=\lambda z_0$;
+\item[(N3)] $\max_{v\in V}\ip{t}{v}+\half\sum_k|x_k|\ge\half$; and for every root $r$ with $\rho_r(u)\notin\Z$, $\max_a\ip{t}{a}+\half\sum_{k:\,\delta_k\perp r}|x_k|\ge\half$, where $a$ runs over the six vertices of $\Oct_r$;
+\item[(N4)] for every $z\in D_4^*\setminus\{0\}$ and every $S\subset\{1,\dots,\kappa\}$,
+\[
+q_{z,S}(u):=|w|^2-\ip{t}{w}>0,\qquad\text{where } w=z-\sum_{k\in S}x_k\delta_k .
+\]
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(C) Suppose $\rho_r(u)=\ip{t}{\tau_{F_r}}\notin\Z$. If $(f,0)\in\mathcal F_r$ comes from a centrally symmetric face $G_0$, then with $G=\half Tr+G_0$ the sequence $(A,F_r,G)$ is a chain with vectors $Tr$ and $q$; since $t\in H(A)$, we have $\ip{t}{q}\in\Z$ or $\ft\sigma_G(t)=0$. The latter is excluded by \eqref{eq:sinc}, because the edge vectors of the parallelogram $G$ are $\omega_k\delta_k$ and $\omega_l\delta_l$ and $|x_k|,|x_l|<1$. If $(f,\half)\in\mathcal F_r$ comes from $(G_0,e)$, then $(F_r,G,e')\in\mathcal T_3(A)$ for $G=\half Tr+G_0$, $e'=\half Tr+e$, and $t\in X^*(F_r,G,e')$. Every edge of $K_r$ is a translate of $\omega_k[-\half \delta_k,\half \delta_k]$, or of an edge of $\Oct_r$ with edge vector $v\in V$, or of the sum of the latter and a parallel segment $\omega_k[-\half \delta_k,\half \delta_k]$ with $\delta_k=\pm v$; accordingly $|\ip{t}{e}|$ equals $|x_k|$, $|\ip{t}{v}|$ or $|\ip{t}{\delta_k}+x_k|$, which are less than $1$ by (D1) and (D2). Hence $\ip{t}{e}\notin\Z\setminus\{0\}$, and so $\ip{t}{2(c_{e'}-c_{F_r})}=f(u)\in\Z+\half$.
+
+(N1) holds since $0\notin H(A)$. (N2): if $Tt=\lambda z_0$ then $z_0\ne0$ by (N1), and the inequality defining $2W$ for $z=z_0$ reads $\ip{t}{z_0}<z_0^{\T}T^{-1}z_0=\lambda^{-1}\ip{t}{z_0}$; the right-hand side is positive, so $\lambda<1$. (N3): the two maxima are $\max_{x\in A}|\ip{t}{x}|$ and $\max_{x\in F_r}|\ip{t}{x-c_{F_r}}|$. If the first is less than $\half$ then $\ft{\ind}_A(t)\ne0$ by Lemma~\ref{lem:slab}, but $H(A)\subset\zs(\ft{\ind}_A)$; if the second is less than $\half$ then $\ft\sigma_{F_r}(t)\ne0$, contradicting Lemma~\ref{lem:close}(a). (N4): for every $c\in\R^S$ and every $s\in\R^4$,
+\begin{align*}
+2\ip{s}{z}-s^{\T}Ts&\le2\ip{s}{z-\textstyle\sum_{k\in S}c_k\delta_k}-|s|^2+\sum_{k\in S}\bigl(2c_k\ip{s}{\delta_k}-\omega_k\ip{s}{\delta_k}^2\bigr)\\
+&\le\Bigl|z-\sum_{k\in S}c_k\delta_k\Bigr|^2+\sum_{k\in S}\frac{c_k^2}{\omega_k},
+\end{align*}
+and taking the maximum over $s$ gives $z^{\T}T^{-1}z\le|z-\sum_{k\in S}c_k\delta_k|^2+\sum_{k\in S}c_k^2/\omega_k$. With $c_k=x_k$ we have $c_k^2/\omega_k=x_k\ip{t}{\delta_k}$, so $t\in2W$ implies $\ip{t}{z}<|w|^2+\sum_{k\in S}x_k\ip{t}{\delta_k}$, i.e.\ $\ip{t}{w}<|w|^2$.
+\end{proof}
+
+Thus Theorem~\ref{thm:computer} follows if we show that, for each of the sixteen types, \emph{no point $u\in\mathcal D$ satisfies} (C), (N1)--(N4). This statement no longer involves $\omega$.
+
+\subsection{The case tree}\label{ss:tree}
+Let $r_1,\dots,r_{12}$ be representatives of the roots up to sign. A \emph{piece} is an affine subspace $\Pi\subset\R^{4+\kappa}$ defined by linear equations with rational coefficients; it is stored as a system of equations in reduced row echelon form, which is a canonical representation. The case tree is defined recursively as follows.
+\begin{itemize}
+\item The root is the node $(1,\R^{4+\kappa})$.
+\item A node $(i,\Pi)$ with $i\le12$ has two families of children, corresponding to the two alternatives in (C) for $r=r_i$: alternative ``r'', in which the single condition $\rho_{r_i}\in\Z$ is imposed, and alternative ``F'', in which the conditions $f\in\Z+o$, $(f,o)\in\mathcal F_{r_i}$, are imposed one after the other. Imposing a condition $f\in\Z+o$ on a piece $\Pi'$ means: if $f$ is constant on $\Pi'$, say equal to $c$, the branch continues with $\Pi'$ if $c-o\in\Z$ and is dead otherwise; if $f$ is not constant on $\Pi'$, the branch splits into the pieces $\Pi'\cap\{f=v\}$ for all $v\in\Z+o$ with $|v|<\|f\|_1$. When all conditions of the alternative have been imposed, the resulting pieces $\Pi''$ give the children $(i+1,\Pi'')$.
+\item The nodes $(13,\Pi)$ are the \emph{leaves}.
+\end{itemize}
+If $u\in\mathcal D$ satisfies (C), then, choosing for each $i$ an alternative which holds for $u$ and recalling that $|f(u)|<\|f\|_1$ on $\mathcal D$, we see that $u$ lies in the piece of at least one leaf. So it suffices to show that for every leaf piece $\Pi$ no point of $\Pi\cap\mathcal D$ satisfies (N1)--(N4). Along the way, a branch may be discarded as soon as its piece does not meet the convex set defined by (D1) and (D2).
+
+\subsection{Certificates}\label{ss:cert}
+All certificates are exact and involve rational numbers only.
+
+\emph{Farkas certificates.} Let $\Pi$ be a piece and let finitely many linear inequalities $\ip{a_i}{u}<b_i$ or $\ip{a_i}{u}\le b_i$ be given. A Farkas certificate consists of rational multipliers $y_i\ge0$ such that the form $\sum_iy_ia_i$ is constant on $\Pi$, equal to $c$ say, and either $c>\sum_iy_ib_i$, or $c=\sum_iy_ib_i$ and $y_i>0$ for at least one strict inequality. Clearly, if such a certificate exists then no point of $\Pi$ satisfies all the inequalities. Farkas certificates are used
+\begin{itemize}
+\item[(i)] to discard a child piece $\Pi'\cap\{f=v\}$ which does not meet the set defined by (D1), (D2);
+\item[(ii)] to discard all values $v\ge v_{\mathrm{hi}}$ (or all $v\le v_{\mathrm{lo}}$) of a form $f$ on a piece $\Pi'$ at once, by certifying that (D1), (D2) and $f\ge v_{\mathrm{hi}}$ (resp.\ $f\le v_{\mathrm{lo}}$) are incompatible on $\Pi'$;
+\item[(iii)] at the leaves, as described next.
+\end{itemize}
+
+\emph{Leaves.} At a leaf piece $\Pi$ the points of $\Pi\cap\mathcal D$ are split according to their \emph{sign pattern} $\pi\in\{+,-,0\}^\kappa$ given by (D3): for $\pi_k=\pm$ the strict inequalities $\pm\ip{t}{\delta_k}>0$, $\pm x_k>0$ are added to the list of inequalities, and for $\pi_k=0$ the piece is intersected with $\{\ip{t}{\delta_k}=0,\ x_k=0\}$. The patterns are refined one coordinate at a time, and a (partial) pattern, with its sub-piece $\Pi_\pi$, is closed by one of the following rules.
+\begin{itemize}
+\item[\textsf{sign}:] a Farkas certificate showing that (D1), (D2) and the sign inequalities of $\pi$ are incompatible on $\Pi_\pi$.
+\item[\textsf{t0}:] the coordinates $t_1,\dots,t_4$ vanish identically on $\Pi_\pi$; this contradicts (N1).
+\item[\textsf{srule}:] the forms $s_1,\dots,s_4$ are constant on $\Pi_\pi$ and $(s_1,\dots,s_4)=\lambda z_0$ with a rational $\lambda\ge1$ and $z_0\in D_4^*$; this contradicts (N2) (or (N1) if $z_0=0$).
+\item[\textsf{slab}:] here $\pi$ is a full pattern, so that $|x_k|=\pi_kx_k$ is linear. Either for the body $A$, or for a facet $F_r$ with a root $r$ such that $\rho_r$ is constant and not an integer on $\Pi_\pi$, the certificate consists of one Farkas certificate for each vertex $a$ of $P$ (resp.\ of $\Oct_r$), showing that $\ip{t}{a}+\half\sum_k\pi_kx_k\ge\half$ (the sum over all $k$, resp.\ over the $k$ with $\delta_k\perp r$) is incompatible with (D1), (D2) and the sign inequalities on $\Pi_\pi$. This contradicts (N3).
+\item[\textsf{W2}:] a vector $z\in D_4^*\setminus\{0\}$ and a set $S$ such that the quadratic polynomial $-q_{z,S}$, restricted to $\Pi_\pi$ and written in affine coordinates as $(1,y)M(1,y)^{\T}$, has a positive semidefinite matrix $M$; positive semidefiniteness is verified exactly by symmetric Gaussian elimination over $\mathbb{Q}$. Then $q_{z,S}\le0$ on $\Pi_\pi$, contradicting (N4).
+\end{itemize}
+
+\emph{File format.} For each type the certificates are written to a text file with one JSON record per line, all numbers being written as exact fractions. The first record (the header) contains $U$, the list of inequalities (D1), (D2), and for each $r_i$ the form $\rho_{r_i}$ and the set $\mathcal F_{r_i}$. A \emph{step record} corresponds to a non-constant form $f$ imposed on a piece $\Pi'$: it contains the canonical key of $\Pi'$, the form and its offset $o$, optional tail bounds $v_{\mathrm{hi}}$, $v_{\mathrm{lo}}$ with their Farkas certificates, and for every remaining admissible value $v$ either a Farkas certificate (the child is discarded) or a mark that the child is kept. A \emph{leaf record} contains the key of the leaf piece, a sign pattern, the name of the rule and its data (multipliers; $\lambda$; the root $r$ and the certificates for the vertices; $z$, $S$ and the matrix $M$). Every record also carries the path in the tree leading to its piece, i.e.\ the sequence of facets, alternatives and values.
+
+\subsection{Generator and checker}\label{ss:prog}
+The certificates are produced by a program (\texttt{certall.py}, with auxiliary modules) which explores the case tree. It uses floating-point linear programming only to \emph{propose} infeasibility certificates and candidate data for the leaf rules; each proposal is then converted into exact rational data and tested exactly, and only exact certificates are written to the file.
+
+The certificates are verified by an independent program, \texttt{check\_certs.py}. It uses only the Python standard library, performs all arithmetic with exact fractions, and shares no code with the generator. It does the following.
+\begin{itemize}
+\item[(a)] It recomputes the inequalities (D1), (D2), the forms $\rho_r$ and the sets $\mathcal F_r$ from scratch (the latter by enumerating the $2$-faces of $\Oct_r+Z(U_r)$ and their edges, with points represented by the linear forms $\ell_q$), and compares them with the header. It also checks that $U$ consists of pairwise non-parallel vectors of $V$ and contains no orthogonal triple.
+\item[(b)] It walks through the whole case tree itself, as defined in Section~\ref{ss:tree} (identical nodes $(i,\Pi)$ being visited once). The tree is determined by the header data and not by the certificate file: at every non-constant form the checker requires the corresponding step record, verifies the tail certificates, and for \emph{every} admissible value not excluded by a verified tail it either verifies the Farkas certificate of that value or descends into the child. In this way the exhaustiveness of the case analysis is checked, and not merely the validity of individual certificates.
+\item[(c)] At every leaf it enumerates the sign patterns as above and requires, and verifies exactly, a leaf record for each branch.
+\item[(d)] It verifies that the path stored in every record reproduces the piece of that record.
+\end{itemize}
+The checker does not, of course, verify the mathematical statements on which the rules rest, namely Lemmas~\ref{lem:H}, \ref{lem:Hstar}, \ref{lem:slab}, \ref{lem:W4} and~\ref{lem:red}; nor the enumeration of the sixteen types (Remark~\ref{rem:35}), which is done by a separate script.
+
+\subsection{Results and reproduction}\label{ss:repro}
+For all sixteen types the generator terminated with no unresolved leaf, and the checker accepted all sixteen certificate files (in total about $330{,}000$ Farkas certificates, besides the certificates of the other kinds). The generation was repeated from scratch in a separate run, with identical leaf counts. As a negative control, a script (\texttt{mutate\_test.py}) applies some twenty kinds of corruption to a certificate file (changing or dropping a form or a domain inequality in the header, removing a record, marking an open value as discarded, perturbing a multiplier, relabelling a leaf rule, altering a path, changing $z$ in a \textsf{W2} record, etc.); each of them is rejected by the checker. Likewise, the verification fails if the forms of type (E), which come from Lemma~\ref{lem:Hstar}, are omitted.
+
+The programs are available at \url{https://github.com/shakayami/math-research-public}, in the directory \texttt{klm72/code}.
+The certificate files (about $72$\,MB in total) are not stored but are regenerated as follows; the generation takes about $25$ minutes and the verification about $2$ minutes on a desktop computer.
+\begin{verbatim}
+mkdir -p certs
+for k in $(seq 0 15); do
+  uv run --no-project --with numpy --with scipy python certall.py $k
+done
+uv run --no-project python -I check_certs.py \
+  $(ls certs/certs_*.jsonl | sort -V)
+\end{verbatim}
+(The index $k$ corresponds to type No.~$k+1$ of Table~\ref{tab:types}.) The checker prints one line \texttt{PASS} per file with statistics, and finally \texttt{ALL PASS}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:computer}]
+Suppose that $t\in2W\cap H^*(A)$, and let $u=u_\omega(t)$. By Lemma~\ref{lem:red}, $u\in\mathcal D$ and $u$ satisfies (C) and (N1)--(N4). By (C) and the discussion in Section~\ref{ss:tree}, $u$ belongs to the piece of some leaf of the case tree, and no branch containing $u$ can have been discarded by a Farkas certificate of type (i) or (ii). Let $\pi$ be the sign pattern of $u$. Some initial part of $\pi$ is closed by one of the rules \textsf{sign}, \textsf{t0}, \textsf{srule}, \textsf{slab}, \textsf{W2}, each of which contradicts one of (D1)--(D3), (N1)--(N4). The existence and correctness of all the required certificates for the sixteen types has been verified by the checker.
+\end{proof}
+
+\subsection{Proof of Theorem~B}
+Let $A\subset\R^4$ be a convex body and $B\subset\R^m$ a bounded measurable set such that $A\times B$ is spectral. By Theorem~\ref{thm:KLM}, $A$ is a parallelohedron. If $A$ is a zonotope, $B$ is spectral by Theorem~A. Otherwise, by Theorem~\ref{thm:class} and Lemma~\ref{lem:affine}, we may assume that $A=A(U,\omega)$ for some $U\subset V$ and $\omega\in(0,\infty)^U$, and, applying an element of $\mathcal G$, that $U$ is any prescribed representative of its $\mathcal G$-orbit. By Proposition~\ref{prop:adm}(b), $U$ contains no frame. If $U=\emptyset$, apply Theorem~\ref{thm:24cell}; if $|U|=1$, Theorem~\ref{thm:segment}; if $U$ contains an orthogonal triple, Theorem~\ref{thm:triple}. In the remaining cases $U$ may be taken from Table~\ref{tab:types}, and $B$ is spectral by Theorem~\ref{thm:computer} and Proposition~\ref{prop:reduction}. \qed
+
+\section{Concluding remarks}\label{sec:final}
+
+\subsection{A uniform description of the window}
+The windows used in this paper admit a common description. A zonotope $Z(D,\omega)$ as in Section~\ref{sec:zono} is the Voronoi cell $\{x:\ 2x^{\T}Q\varphi\le\varphi^{\T}Q\varphi,\ \varphi\in\Lambda(D)^*\}$ of the lattice $\Lambda(D)^*$ with respect to the metric $Q$ (indeed, for $\varphi\in\Lambda(D)^*$ the numbers $\ip{d}{\varphi}$ are integers, so $\max_{x\in Z(D,\omega)}\ip{x}{Q\varphi}=\half\sum_d\omega_d|\ip{d}{\varphi}|\le\half\varphi^{\T}Q\varphi$, and the two bodies have the same volume by Lemma~\ref{lem:zvol}), and $W(D,\omega)$ is the open Voronoi cell of $\Lambda(D)$ with respect to $Q^{-1}$. Similarly, if $A(U,\omega)=P+Z(U,\omega)$ is a parallelohedron, then it is the Voronoi cell of the lattice $L=TD_4$ with respect to the metric $T^{-1}$, because it is contained in that cell by Proposition~\ref{prop:adm}(a) and has the same volume by Proposition~\ref{prop:adm}(b); and a change of variables in \eqref{eq:W4} shows that $W(T)$ is the open Voronoi cell of the dual lattice $L^*=T^{-1}D_4^*$ with respect to the dual metric $T$. In both cases:
+\begin{quote}
+\emph{$A$ is the Voronoi cell of a lattice $L$ for a Euclidean metric, and the window is the open Voronoi cell of the dual lattice $L^*$ for the dual metric.}
+\end{quote}
+The identity $|W|=|A|^{-1}$ is then automatic.
+
+\subsection{Open questions}
+\begin{enumerate}
+\item \emph{Non-zonotopal parallelohedra in dimensions $n\ge5$.} Let $A$ be the Voronoi cell of a lattice $L\subset\R^n$ for some Euclidean metric, and let $W$ be the open Voronoi cell of $L^*$ for the dual metric. Is it true that $2W$ is disjoint from the set of admissible differences, i.e.\ from $H(A)$ intersected with the conditions that the method of Lemma~\ref{lem:Hstar} yields for chains through non-centrally-symmetric faces? By Voronoi's conjecture, which is known in dimensions $n\le5$ (\cite{Del29} for $n=4$, \cite{GM} for $n=5$), a positive answer would settle Problem~\ref{prob:klm} in those dimensions. Our proof for $n=4$ depends on the explicit classification and gives no indication of a uniform argument; already the Voronoi cells of the root lattices $D_n$, $n\ge5$, and $E_6,E_7,E_8$ would be interesting test cases.
+\item \emph{General $n$.} For a general convex polytope $A$, the appropriate generalisation of Lemma~\ref{lem:Hstar} to chains of arbitrary length through faces without parallel translates remains to be worked out; in dimension four we needed it only at depth three, where the last face is an edge.
+\item \emph{A proof without computer.} Seven of the sixteen types of Table~\ref{tab:types} are settled by hand (Corollary~\ref{cor:seven}, Remark~\ref{rem:seven}). Is there a conceptual proof of Theorem~\ref{thm:computer} for the other nine types, for instance an inductive argument in the spirit of Theorem~\ref{thm:W}?
+\item \emph{Formalisation.} Theorem~\ref{thm:W} uses only linear algebra and seems well suited for formalisation. The analytic ingredients (Lemma~\ref{lem:H} and Theorem~\ref{thm:window}) have been formalised in dimension three in \cite{Kit26}; a formalisation of Theorem~A would require their generalisation to arbitrary dimension, together with the structure theory of space-tiling zonotopes (Proposition~\ref{prop:normal}). None of the results of the present paper has been formalised.
+\end{enumerate}
+
+\subsection{Dependencies}
+For the reader's convenience we list the results from the literature on which Theorem~B depends and which we have used as black boxes: Theorem~\ref{thm:KLM} (\cite{KLM23}, building on \cite{LM22}); the theorem of Venkov and McMullen; the classification of four-dimensional parallelohedra (Theorem~\ref{thm:class}, resting on \cite{Del29,Sht73,Gr04,DG08}); the window theorem (Theorem~\ref{thm:window}); the stability of spectra under weak limits; and \cite[Lemmas~2.4 and~2.6]{GL17}. Theorem~A depends in addition on Proposition~\ref{prop:normal}, and not on Theorem~\ref{thm:class}.
+
+\section*{Use of AI tools}
+The results of this paper, including the statements, the proofs and the computer programs, were produced with the assistance of an AI system (Claude, Anthropic). The arguments were checked by several independent AI review passes, instructed to look for errors and counterexamples, by numerical experiments, and, for the computer-assisted part, by exact rational computation with an independent checker as described in Section~\ref{sec:computer}. No part of the paper has been formally verified in a proof assistant. The human author has directed the work and takes full responsibility for the content of the paper.
+
+\begin{thebibliography}{99}
+
+\bibitem{BL76} T.~Brylawski and D.~Lucas, \emph{Uniquely representable combinatorial geometries}, in: Teorie Combinatorie (Proc.\ 1973 Internat.\ Colloq.), Accademia Nazionale dei Lincei, Rome, 1976, pp.~83--104.
+
+\bibitem{CS99} J.~H.~Conway and N.~J.~A.~Sloane, \emph{Sphere packings, lattices and groups}, 3rd ed., Springer, New York, 1999.
+
+\bibitem{Del29} B.~N.~Delaunay (Delone), \emph{Sur la partition r\'eguli\`ere de l'espace \`a 4 dimensions}, Izv.\ Akad.\ Nauk SSSR, Ser.~VII, Otd.\ Fiz.-Mat.\ Nauk, 1929, no.~1, 79--110; no.~2, 147--164.
+
+\bibitem{DG08} M.~Deza and V.~P.~Grishukhin, \emph{More about the 52 four-dimensional parallelotopes}, Taiwanese J.\ Math.\ \textbf{12} (2008), no.~4, 901--916; arXiv:math/0307171 (under the title \emph{Once more about the 52 four-dimensional parallelotopes}).
+
+\bibitem{Erd99} R.~M.~Erdahl, \emph{Zonotopes, dicings, and Voronoi's conjecture on parallelohedra}, European J.\ Combin.\ \textbf{20} (1999), 527--549.
+
+\bibitem{Fug74} B.~Fuglede, \emph{Commuting self-adjoint partial differential operators and a group theoretic problem}, J.\ Funct.\ Anal.\ \textbf{16} (1974), 101--121.
+
+\bibitem{GM} A.~Garber, \emph{Voronoi conjecture for five-dimensional parallelohedra}, Invent.\ Math.\ (2025), DOI 10.1007/s00222-025-01325-0; arXiv:1906.05193.
+
+\bibitem{GL16} R.~Greenfeld and N.~Lev, \emph{Spectrality and tiling by cylindric domains}, J.\ Funct.\ Anal.\ \textbf{271} (2016), no.~10, 2808--2821.
+
+\bibitem{GL17} R.~Greenfeld and N.~Lev, \emph{Fuglede's spectral set conjecture for convex polytopes}, Anal.\ PDE \textbf{10} (2017), no.~6, 1497--1538.
+
+\bibitem{GL20} R.~Greenfeld and N.~Lev, \emph{Spectrality of product domains and Fuglede's conjecture for convex polytopes}, J.\ Anal.\ Math.\ \textbf{140} (2020), no.~2, 409--441; arXiv:1801.02164.
+
+\bibitem{Gr04} V.~P.~Grishukhin, \emph{Parallelotopes of non-zero width}, Sb.\ Math.\ \textbf{195} (2004), 669--686.
+
+\bibitem{Kit26} K.~Kitamura, \emph{klm-7-2-spectral-product-3d}, a Lean formalisation of the case $n=3$ of the question in Section~7.2 of \cite{KLM23}, 2026, \url{https://github.com/KitaKen1/klm-7-2-spectral-product-3d}.
+
+\bibitem{KLM23} M.~N.~Kolountzakis, N.~Lev and M.~Matolcsi, \emph{Spectral sets and weak tiling}, Sampl.\ Theory Signal Process.\ Data Anal.\ \textbf{21} (2023), no.~2, Paper No.~31, DOI 10.1007/s43670-023-00073-7; arXiv:2209.04540.
+
+\bibitem{LM22} N.~Lev and M.~Matolcsi, \emph{The Fuglede conjecture for convex domains is true in all dimensions}, Acta Math.\ \textbf{228} (2022), no.~2, 385--420.
+
+\bibitem{McM75} P.~McMullen, \emph{Space tiling zonotopes}, Mathematika \textbf{22} (1975), 202--211.
+
+\bibitem{McM80} P.~McMullen, \emph{Convex bodies which tile space by translation}, Mathematika \textbf{27} (1980), no.~1, 113--121; \emph{Acknowledgement of priority}, Mathematika \textbf{28} (1981), 191.
+
+\bibitem{Oxl11} J.~Oxley, \emph{Matroid theory}, 2nd ed., Oxford University Press, Oxford, 2011.
+
+\bibitem{Sch14} R.~Schneider, \emph{Convex bodies: the Brunn--Minkowski theory}, 2nd expanded ed., Cambridge University Press, Cambridge, 2014.
+
+\bibitem{She74} G.~C.~Shephard, \emph{Space-filling zonotopes}, Mathematika \textbf{21} (1974), 261--269.
+
+\bibitem{Sht73} M.~I.~Shtogrin, \emph{Regular Dirichlet--Voronoi partitions for the second triclinic group}, Trudy Mat.\ Inst.\ Steklov.\ \textbf{123} (1973), 3--128; English transl.: Proc.\ Steklov Inst.\ Math.\ \textbf{123} (1973), Amer.\ Math.\ Soc., 1975, 1--116.
+
+\bibitem{Ven54} B.~A.~Venkov, \emph{On a class of Euclidean polyhedra} (Russian), Vestnik Leningrad.\ Univ.\ Ser.\ Mat.\ Fiz.\ Him.\ \textbf{9} (1954), no.~2, 11--31.
+
+\end{thebibliography}
+
+\end{document}
