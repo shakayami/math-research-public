@@ -18,10 +18,11 @@ types, and an exact computer-assisted proof for 9 types.
 |---|---|---|
 | [`paper/`](paper/) | manuscript (LaTeX source and PDF, 27 pages) | CC BY 4.0 |
 | [`code/`](code/) | certificate generator, independent checker, enumeration script | MIT |
+| [`lean/`](lean/) | Lean 4 formalization of two ingredients (Theorem W core, octahedron lemma), no `sorry` | MIT |
 
 **Status and how this was produced.** This work was produced with substantial AI assistance (Claude,
 by Anthropic): the proofs, the manuscript and the code were written by AI agents and checked by
 independent AI reviews (several adversarial reviews of the arguments and of the code) and by exact
 rational computation, re-run independently, with a separate certificate checker that uses only the
-Python standard library. It has **not** been refereed by human experts and has not been formalized in
-a proof assistant. Corrections and comments are welcome via GitHub issues.
+Python standard library. It has **not** been refereed by human experts. Only two ingredients are formalized in Lean (see
+[`lean/`](lean/)); the full theorems are not. Corrections and comments are welcome via GitHub issues.
